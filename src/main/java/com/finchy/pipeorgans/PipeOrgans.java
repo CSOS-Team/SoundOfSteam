@@ -46,6 +46,7 @@ public class PipeOrgans {
 
         AllBlocks.register();
         AllBlockEntities.register();
+        AllBlockMovementChecks.register();
         AllDisplaySources.register();
         AllItems.register();
         AllSoundEvents.register(modEventBus);

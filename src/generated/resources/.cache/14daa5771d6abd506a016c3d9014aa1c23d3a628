@@ -1,4 +1,4 @@
-// 1.21.1	2026-10-06T17:56:42.044097	Registrate Provider for pipeorgans [Registries, Data Maps, Recipes, Advancements, Loot Tables, Tags (blocks), Tags (enchantments), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.21.1	2026-12-01T20:45:26.3485778	Registrate Provider for pipeorgans [Registries, Data Maps, Recipes, Advancements, Loot Tables, Tags (blocks), Tags (enchantments), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 8e39d8877707a62ab2683b5612b9a85b020e09bf assets/pipeorgans/blockstates/base.json
 4a6d896c870392927639f888eb7554ef3e7ce271 assets/pipeorgans/blockstates/bassoon.json
 0f7ac7604f0fee26a230e70f6419cb10df907237 assets/pipeorgans/blockstates/bassoon_extension.json
@@ -109,8 +109,8 @@ b6df392761171b637aa88ceda8ec83c6c7d33fea assets/pipeorgans/models/item/viola.jso
 18c73e2ff990354678fc6b31db01daa9209eb7de assets/pipeorgans/models/item/vox_humana.json
 cad79ef5b6c9acb4a117968fcfc308d5e6afe219 assets/pipeorgans/models/item/windchest.json
 8812a109956dd729d31ea054295caaea72ae1aeb assets/pipeorgans/models/item/windchest_master.json
-503d3026ca3dd83f47d8479d8130763f20ed079f data/create/tags/block/brittle.json
-503d3026ca3dd83f47d8479d8130763f20ed079f data/create/tags/block/safe_nbt.json
+73dc52d1aedbf6abb371f1b2e996a8055a2e260c data/create/tags/block/brittle.json
+e239e4bf392e4a2ef36a8a7d3aa03442b0e6adb5 data/create/tags/block/safe_nbt.json
 b11f0d690c130b9ca7a867f406ceffeb4cd76dea data/minecraft/tags/block/mineable/axe.json
 fdcf6602c3eabca0501191358c9ac73736b0b5e5 data/minecraft/tags/block/mineable/pickaxe.json
 3fdca088e2d2788a5f5413ffcb012570294611f0 data/pipeorgans/loot_table/blocks/base.json

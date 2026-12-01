@@ -1,8 +1,10 @@
 package com.finchy.pipeorgans.content.pipes.generic;
 
+import com.finchy.pipeorgans.PipeOrgans;
 import com.finchy.pipeorgans.compat.ModCompat;
 import com.finchy.pipeorgans.compat.create_connected.CreateConnectedCompat;
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
+import com.finchy.pipeorgans.infrastructure.schematics.IHasSpecialSchematicPlacement;
 import com.finchy.pipeorgans.init.AllTriggers;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.decoration.steamWhistle.WhistleBlock;
@@ -15,6 +17,8 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,7 +56,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 
 @SuppressWarnings({"NullableProblems", "deprecation"})
-public abstract class GenericPipeBlock extends Block implements PipeBehaviour, IBE<GenericPipeBlockEntity>, IWrenchable {
+public abstract class GenericPipeBlock extends Block implements PipeBehaviour, IBE<GenericPipeBlockEntity>, IWrenchable, IHasSpecialSchematicPlacement {
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty WALL = WhistleBlock.WALL;
@@ -90,6 +94,25 @@ public abstract class GenericPipeBlock extends Block implements PipeBehaviour, I
         this.growSound = pipeMaterial.getGrowSound();
 
         this.voxelShapeGetter = voxelShapeGetter;
+    }
+    
+    //todo: this doesn't check the blocks that are actually IN the schematic, just what blocks the pipe thinks should be there. so like. fix that
+    
+    @Override
+    public void placeForSchematic(Level world, BlockState state, BlockPos target, ItemStack stack, @Nullable CompoundTag data) {
+        //PipeOrgans.LOGGER.debug("SCHEMATIC PLACEMENT!");
+        world.setBlock(target, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        if (data != null && data.contains("Pitch", Tag.TAG_INT)) {
+            int pitch = data.getInt("Pitch");
+            if (pitch > 0) {
+                for (int i = 1; i <= pitch; i++) {
+                    incrementSize(world, target, false);
+                }
+            }
+        } else {
+            PipeOrgans.LOGGER.error("Schematic missing NBT data for pipe at {}", target);
+        }
+        PipeOrgans.LOGGER.debug(data.toString());
     }
 
     public boolean isHorizontal() {
