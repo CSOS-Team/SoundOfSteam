@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public interface IHasSpecialSchematicPlacement {
+public interface IHaveSpecialSchematicPlacement {
     void placeForSchematic(Level world, BlockState state, BlockPos target, ItemStack stack,
                            @Nullable CompoundTag data);
 }

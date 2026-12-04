@@ -1,5 +1,6 @@
 package com.finchy.pipeorgans.content.pipes.generic;
 
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.core.BlockPos;
@@ -30,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.function.TriFunction;
 
 @SuppressWarnings("NullableProblems")
-public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.IExtensionShape<T> & StringRepresentable> extends Block implements IWrenchable {
+public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.IExtensionShape<T> & StringRepresentable> extends Block implements IWrenchable, IProxyHoveringInformation {
 
     public final EnumProperty<T> SHAPE;
     public static final EnumProperty<PipeSize> SIZE = GenericPipeBlock.SIZE;
@@ -51,6 +52,12 @@ public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.
         
         registerDefaultStateWithShape();
     }
+    
+    // allows goggles to display pitch when looking at the entire pipe, not just the bottom
+    @Override
+    public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+        return findRoot(level, pos, state);
+    }
 
     protected abstract void registerDefaultStateWithShape();
 
@@ -62,17 +69,16 @@ public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.
         return pipeBlock.get().getPipeDirectionFromExtension(state);
     }
 
-    public BlockPos findRoot(LevelAccessor pLevel, BlockPos pPos, BlockState state) {
+    public BlockPos findRoot(Level level, BlockPos pos, BlockState state) {
         Direction towardRoot = getAttachedDirection(state);
-        BlockPos currentPos = pPos.relative(towardRoot);
-        while (true) {
-            BlockState blockState = pLevel.getBlockState(currentPos);
-            if (blockState.getBlock() instanceof GenericExtensionBlock) {
+        BlockPos currentPos = pos.relative(towardRoot);
+        Block currentBlock = level.getBlockState(currentPos).getBlock();
+        
+        while (currentBlock instanceof GenericExtensionBlock) {
                 currentPos = currentPos.relative(towardRoot);
-                continue;
-            }
-            return currentPos;
+                currentBlock = level.getBlockState(currentPos).getBlock();
         }
+        return currentPos;
     }
 
     protected UseOnContext relocateContext(UseOnContext context, BlockPos target) {

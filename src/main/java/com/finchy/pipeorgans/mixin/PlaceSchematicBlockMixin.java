@@ -1,6 +1,6 @@
 package com.finchy.pipeorgans.mixin;
 
-import com.finchy.pipeorgans.infrastructure.schematics.IHasSpecialSchematicPlacement;
+import com.finchy.pipeorgans.infrastructure.schematics.IHaveSpecialSchematicPlacement;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.simibubi.create.foundation.utility.BlockHelper;
@@ -22,7 +22,7 @@ public class PlaceSchematicBlockMixin {
     private static void checkSpecialSchematicPlacement(Level world, BlockState state, BlockPos target, ItemStack stack, CompoundTag data, CallbackInfo ci,
                                                        @Local(name = "block") Block block,
                                                        @Local(name = "alreadyPlaced") LocalBooleanRef alreadyPlaced) {
-        if (block instanceof IHasSpecialSchematicPlacement sp) {
+        if (block instanceof IHaveSpecialSchematicPlacement sp) {
             sp.placeForSchematic(world, state, target, stack, data);
             alreadyPlaced.set(true);
         }

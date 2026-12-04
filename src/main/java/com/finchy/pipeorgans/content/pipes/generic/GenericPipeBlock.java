@@ -4,7 +4,7 @@ import com.finchy.pipeorgans.PipeOrgans;
 import com.finchy.pipeorgans.compat.ModCompat;
 import com.finchy.pipeorgans.compat.create_connected.CreateConnectedCompat;
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
-import com.finchy.pipeorgans.infrastructure.schematics.IHasSpecialSchematicPlacement;
+import com.finchy.pipeorgans.infrastructure.schematics.IHaveSpecialSchematicPlacement;
 import com.finchy.pipeorgans.init.AllTriggers;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.decoration.steamWhistle.WhistleBlock;
@@ -56,7 +56,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 
 @SuppressWarnings({"NullableProblems", "deprecation"})
-public abstract class GenericPipeBlock extends Block implements PipeBehaviour, IBE<GenericPipeBlockEntity>, IWrenchable, IHasSpecialSchematicPlacement {
+public abstract class GenericPipeBlock extends Block implements PipeBehaviour, IBE<GenericPipeBlockEntity>, IWrenchable, IHaveSpecialSchematicPlacement {
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty WALL = WhistleBlock.WALL;
