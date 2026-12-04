@@ -96,8 +96,7 @@ public abstract class GenericPipeBlock extends Block implements PipeBehaviour, I
         this.voxelShapeGetter = voxelShapeGetter;
     }
     
-    //todo: this doesn't check the blocks that are actually IN the schematic, just what blocks the pipe thinks should be there. so like. fix that
-    
+    // this relies on the pitch being set in GenericPipeBlockEntity.reevaluatePitchForSchematic()
     @Override
     public void placeForSchematic(Level world, BlockState state, BlockPos target, ItemStack stack, @Nullable CompoundTag data) {
         //PipeOrgans.LOGGER.debug("SCHEMATIC PLACEMENT!");
@@ -112,7 +111,6 @@ public abstract class GenericPipeBlock extends Block implements PipeBehaviour, I
         } else {
             PipeOrgans.LOGGER.error("Schematic missing NBT data for pipe at {}", target);
         }
-        PipeOrgans.LOGGER.debug(data.toString());
     }
 
     public boolean isHorizontal() {
@@ -275,8 +273,7 @@ public abstract class GenericPipeBlock extends Block implements PipeBehaviour, I
             if (be instanceof GenericPipeBlockEntity pipeBE) {
                 if (!pLevel.isClientSide && pPlayer instanceof ServerPlayer sp) {
                     pipeBE.setGoggles(!pipeBE.hasGoggles());
-                    pipeBE.setChanged();
-                    pipeBE.sendData();
+                    pipeBE.notifyUpdate();
                     SoundEvent goggleSound;
                     goggleSound = SoundEvents.ARMOR_EQUIP_GENERIC.value();
                     pLevel.playSound(null, pPos, goggleSound, SoundSource.BLOCKS, 0.5f, 1f);

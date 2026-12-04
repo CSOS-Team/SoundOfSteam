@@ -8,6 +8,7 @@
   "mixins": [
     "BoilerDataEvaluateMixin",
     "FanUpdateWindchestMixin",
+    "PlaceSchematicBlockEntityMixin",
     "PlaceSchematicBlockMixin",
     "RedstoneLinkNetworkHandlerMixin",
     "WhistleBlockEntityMixin",

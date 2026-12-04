@@ -12,6 +12,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
 import net.createmod.catnip.animation.LerpedFloat;
+import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
@@ -72,6 +73,13 @@ public abstract class GenericPipeBlockEntity extends SmartBlockEntity implements
         tag.putBoolean("Goggles", goggles);
         super.write(tag, registries, clientPacket);
     }
+    
+    // to prevent storing the pipe's pitch in schematics
+    @Override
+    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putBoolean("Goggles", goggles);
+        super.writeSafe(tag, registries);
+    }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
@@ -88,6 +96,56 @@ public abstract class GenericPipeBlockEntity extends SmartBlockEntity implements
         if (hasGoggles != goggles) {
             CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> VisualizationHelper.queueUpdate(this));
         }
+    }
+
+    public void updatePitch() {
+        Direction pipeOutFacing = pipeBlock.get().getExtensionDirection(getBlockState());
+        BlockPos currentPos = worldPosition.relative(pipeOutFacing);
+        int newPitch;
+        for (newPitch = 0; newPitch <= 12; newPitch += pipeBlock.get().extensionsPerBlock()) {
+            BlockState blockState = level.getBlockState(currentPos);
+            if (!(blockState.getBlock().equals(extensionBlock.get()))) {
+                break;
+            }
+            ExtensionShapes.IExtensionShape<?> shape = blockState.getValue(extensionBlock.get().SHAPE);
+            if (!shape.isFullBlockLong()) {
+                newPitch += shape.extensionNumber();
+                break;
+            }
+            currentPos = currentPos.relative(pipeOutFacing);
+        }
+        if (pitch == newPitch)
+            return;
+        pitch = newPitch;
+
+        notifyUpdate();
+
+        FluidTankBlockEntity tank = getTank();
+        if (tank != null && tank.boiler != null)
+            tank.boiler.checkPipeOrganAdvancement(tank); // todo: make the pipe organ advancement check for SOS pipes
+    }
+    
+    // when a pipe is placed by a schematicannon, re-calculate its stored pitch to be consistent with the extensions that are actually contained within the schematic
+    // this is just in case a schematic only captures part of a pipe, so that more extensions aren't placed than need to be
+    // (this is basically just updatePitch())
+    public void reevaluatePitchForSchematic(SchematicLevel blockReader, BlockPos target, BlockState blockState) {
+        Direction pipeOutFacing = pipeBlock.get().getExtensionDirection(blockState);
+        BlockPos currentPos = target.relative(pipeOutFacing);
+        int newPitch;
+        for (newPitch = 0; newPitch <= 12; newPitch += pipeBlock.get().extensionsPerBlock()) {
+            BlockState extensionBlockState = blockReader.getBlockState(currentPos);
+            if (!(extensionBlockState.getBlock().equals(extensionBlock.get()))) {
+                break;
+            }
+            ExtensionShapes.IExtensionShape<?> shape = extensionBlockState.getValue(extensionBlock.get().SHAPE);
+            if (!shape.isFullBlockLong()) {
+                newPitch += shape.extensionNumber();
+                break;
+            }
+            currentPos = currentPos.relative(pipeOutFacing);
+        }
+        pitch = newPitch;
+        notifyUpdate();
     }
 
     @Override
@@ -222,33 +280,6 @@ public abstract class GenericPipeBlockEntity extends SmartBlockEntity implements
                 .add(Vec3.atCenterOf(worldPosition));
 
         level.addParticle(new SteamJetParticleData(1), v.x, v.y, v.z, m.x, m.y, m.z);
-    }
-
-    public void updatePitch() {
-        Direction pipeOutFacing = pipeBlock.get().getExtensionDirection(getBlockState());
-        BlockPos currentPos = worldPosition.relative(pipeOutFacing);
-        int newPitch;
-        for (newPitch = 0; newPitch <= 12; newPitch += pipeBlock.get().extensionsPerBlock()) {
-            BlockState blockState = level.getBlockState(currentPos);
-            if (!(blockState.getBlock().equals(extensionBlock.get()))) {
-                break;
-            }
-            ExtensionShapes.IExtensionShape<?> shape = blockState.getValue(extensionBlock.get().SHAPE);
-            if (!shape.isFullBlockLong()) {
-                newPitch += shape.extensionNumber();
-                break;
-            }
-            currentPos = currentPos.relative(pipeOutFacing);
-        }
-        if (pitch == newPitch)
-            return;
-        pitch = newPitch;
-
-        notifyUpdate();
-
-        FluidTankBlockEntity tank = getTank();
-        if (tank != null && tank.boiler != null)
-            tank.boiler.checkPipeOrganAdvancement(tank);
     }
 
     @OnlyIn(Dist.CLIENT)

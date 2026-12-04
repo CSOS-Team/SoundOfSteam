@@ -486,7 +486,6 @@ public class AllBlocks {
                 .transform(customItemModel())
                 .tag(toolTag)
                 .tag(com.simibubi.create.AllTags.AllBlockTags.BRITTLE.tag)
-                .tag(com.simibubi.create.AllTags.AllBlockTags.SAFE_NBT.tag)
                 .register();
 
         PIPE_BLOCK_ENTRIES.add(entry);
@@ -507,7 +506,6 @@ public class AllBlocks {
                 .transform(customItemModel())
                 .tag(toolTag)
                 .tag(com.simibubi.create.AllTags.AllBlockTags.BRITTLE.tag)
-                .tag(com.simibubi.create.AllTags.AllBlockTags.SAFE_NBT.tag)
                 .lang(nameOverride)
                 .register();
 
