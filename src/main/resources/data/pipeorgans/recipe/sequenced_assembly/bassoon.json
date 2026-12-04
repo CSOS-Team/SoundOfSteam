@@ -32,7 +32,7 @@
           "item": "pipeorgans:incomplete_bassoon"
         },
         {
-          "item": "pipeorgans:brass_reed"
+          "tag": "c:nuggets/brass"
         }
       ],
       "results": [
