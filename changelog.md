@@ -1,5 +1,34 @@
 
 ------------------------------------------------------
+Create: Sound of Steam 0.9.2.2
+------------------------------------------------------
+
+1.21.1-specific patch
+
+### Changes:
+
+- Removed the brass reed item; brass nuggets are now used in recipes instead
+- Goggles now show pitch information when looking anywhere on a pipe, not just the base
+- Added an incompatibility warning for Raise Sound Limit Simplified and PM's Weather to prevent a crash due to conflicting mixins (#120)
+
+### Bugfixes:
+
+- Fixed bug/crash when placing pipes on fluid tanks (#122, #123)
+- Schematicannons are now able to place entire pipes
+
+------------------------------------------------------
+Create: Sound of Steam 0.9.2.1
+------------------------------------------------------
+
+1.21.1-specific patch
+
+### Bugfixes:
+
+- Fixed server crash upon trying to decode keyboard relay packets (#119)
+- Readded Diapason and Prestant to the creative menu
+- Fixed several issues with the MIDI config GUI
+
+------------------------------------------------------
 Create: Sound of Steam 0.9.2
 ------------------------------------------------------
 
