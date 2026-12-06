@@ -74,9 +74,10 @@ public abstract class GenericPipeBlockEntity extends SmartBlockEntity implements
         super.write(tag, registries, clientPacket);
     }
     
-    // to prevent storing the pipe's pitch in schematics
+    // to ensure that the pitch is saved after correcting it in PlaceSchematicBlockEntityMixin
     @Override
     public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("Pitch", pitch);
         tag.putBoolean("Goggles", goggles);
         super.writeSafe(tag, registries);
     }
