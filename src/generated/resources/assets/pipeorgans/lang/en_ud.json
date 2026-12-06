@@ -1,8 +1,6 @@
 {
   "advancement.pipeorgans.bassoon": "pooʍǝɹıℲ",
   "advancement.pipeorgans.bassoon.desc": "ǝdıd uoossɐᗺ ɐ ǝɔɐןԀ",
-  "advancement.pipeorgans.brass_reed": "¿ʎ-pǝǝᴚ noʎ ǝɹⱯ",
-  "advancement.pipeorgans.brass_reed.desc": "ǝsɐᗺ ǝdıԀ ɐ oʇuo ǝɹıM buıun⟘ puɐ pǝǝᴚ ssɐɹᗺ 'ʇooᗺ ɐ buıʎoןdǝp ʎq ǝdıԀ pǝǝᴚ ɐ ǝןqɯǝssⱯ",
   "advancement.pipeorgans.chamade": "sʎɐʍǝpıS ʇı ʇnq 'ǝdıԀ ǝʇʇǝdɯoɹ⟘",
   "advancement.pipeorgans.chamade.desc": "ǝdıd ǝpɐɯɐɥƆ ɐ ǝɔɐןԀ",
   "advancement.pipeorgans.diapason": "ǝɔıoΛ ןɐdıɔuıɹԀ ǝɥ⟘",
@@ -253,7 +251,6 @@
   "instrument.pipeorgans.xylophone": "ǝuoɥdoןʎX",
   "item.pipeorgans.brass_boot": "ʇooᗺ ssɐɹᗺ",
   "item.pipeorgans.brass_boot.tooltip.summary": "‾ǝʇʇǝdɯoɹ⟘‾ ǝɥʇ ʇɟɐɹɔ oʇ ʎןqɯǝssɐ pǝɔuǝnbǝs uı pǝs∩",
-  "item.pipeorgans.brass_reed": "pǝǝᴚ ssɐɹᗺ",
   "item.pipeorgans.brassbound_boot": "ʇooᗺ punoqssɐɹᗺ",
   "item.pipeorgans.brassbound_boot.tooltip.summary": "‾uoossɐᗺ‾ ǝɥʇ ʇɟɐɹɔ oʇ ʎןqɯǝssɐ pǝɔuǝnbǝs uı pǝs∩",
   "item.pipeorgans.copper_boot": "ʇooᗺ ɹǝddoƆ",

@@ -23,7 +23,6 @@ public class AllItems {
             REINFORCED_COPPER_BOOT = REGISTRATE.item("reinforced_copper_boot", Item::new).register(),
             BRASSBOUND_BOOT = REGISTRATE.item("brassbound_boot", Item::new).register(),
             IRON_BOOT = REGISTRATE.item("iron_boot", Item::new).register(),
-            BRASS_REED = REGISTRATE.item("brass_reed", Item::new).register(),
     
             TUNING_WIRE = REGISTRATE.item("tuning_wire", Item::new)
                     .model((ctx, prov) -> prov.generated(ctx::getEntry)
