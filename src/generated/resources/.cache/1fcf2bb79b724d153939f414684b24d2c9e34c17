@@ -1,6 +1,5 @@
-// 1.20.1	2026-06-30T20:08:39.272665	Create: Sound of Steam's Advancements
+// 1.20.1	2026-12-07T23:36:54.8794961	Create: Sound of Steam's Advancements
 3bc36bfbed7e42b66def87948512222fbe81e8d1 data/pipeorgans/advancements/bassoon.json
-c4a2999883d3a28be0c3c797ea75d7a37c70173b data/pipeorgans/advancements/brass_reed.json
 4c3df3ac380332d74b6fcd68e74b73e1fc5e3ce9 data/pipeorgans/advancements/chamade.json
 e771fa3fa43ffffd8efd544cec23f3a89ed114d3 data/pipeorgans/advancements/diapason.json
 58fdfc71fbfcbfd398785d9b49aeca9c578a1601 data/pipeorgans/advancements/english_horn.json
@@ -20,7 +19,7 @@ cf72e422ea82871bbd733a0b79a939e491071065 data/pipeorgans/advancements/posaune.js
 96383e86167e4e71d0875cff9822ba9e99872d07 data/pipeorgans/advancements/steam_base.json
 9623dac8fcdaf93ba4eb3c8f5b6a24b7b8d7ce7b data/pipeorgans/advancements/subbass.json
 717cd4679881e7782df0001e19c10a7b65c0c8a8 data/pipeorgans/advancements/tierce.json
-391368e74bd9205ca4bf1b96c09c9840acbc82c6 data/pipeorgans/advancements/trompette.json
+d758aa9e0ff3b4496543fd3c8d607e372d70da53 data/pipeorgans/advancements/trompette.json
 05478f75e16a54690ba573ec85c22dbd11940e69 data/pipeorgans/advancements/viola.json
 1159f381dbbd4fa6db5448f37644d0aea34dc32a data/pipeorgans/advancements/vox_celeste.json
 d79aff950cc586aa092a43eaea65c67e37d8452e data/pipeorgans/advancements/vox_humana.json

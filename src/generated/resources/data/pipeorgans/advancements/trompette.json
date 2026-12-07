@@ -1,5 +1,5 @@
 {
-  "parent": "pipeorgans:brass_reed",
+  "parent": "pipeorgans:pipe_base",
   "criteria": {
     "0": {
       "conditions": {

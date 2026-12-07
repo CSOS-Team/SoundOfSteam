@@ -1,6 +1,0 @@
-{
-  "parent": "pipeorgans:block/chamade/chamade_tiny_wall",
-  "textures": {
-    "1": "create:block/copper_redstone_plate_powered"
-  }
-}
