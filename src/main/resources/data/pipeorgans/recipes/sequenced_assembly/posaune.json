@@ -33,7 +33,7 @@
           "item": "pipeorgans:base"
         },
         {
-          "item": "pipeorgans:brass_reed"
+          "tag": "forge:nuggets/brass"
         }
       ],
       "results": [

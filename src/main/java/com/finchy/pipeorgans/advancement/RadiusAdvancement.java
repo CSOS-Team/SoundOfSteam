@@ -1,4 +1,4 @@
-package com.finchy.pipeorgans.util;
+package com.finchy.pipeorgans.advancement;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 
 import java.util.function.Consumer;
 
-public class RangedPowerAdvancement {
+public class RadiusAdvancement {
 
 
     /**

@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 
 public class PipePitchScrollValueBehaviour extends ScrollValueBehaviour {
     // TODO: Adjust to F#-1 to F#8 range, and use octave groups (F#-1 to F0, F#0 to F1, etc) in the value settings board (prevents the frequency map from complaining and fits better with how most pipes are arranged)
+
     public PipePitchScrollValueBehaviour(SmartBlockEntity be, ValueBoxTransform slot, Component label) {
         super(label, be, slot);
         between(0, PipePitch.HIGHEST.getPitchIndex());
@@ -55,7 +56,8 @@ public class PipePitchScrollValueBehaviour extends ScrollValueBehaviour {
     public void setValueSettings(Player player, ValueSettings valueSetting, boolean ctrlDown) {
         PipePitch pitch = fromValueSettings(valueSetting);
         setValue(pitch.getPitchIndex());
-        if (blockEntity instanceof NoteLinkBlockEntity) ((NoteLinkBlockEntity) blockEntity).updateHeldClipboard(player);
+        if (blockEntity instanceof NoteLinkBlockEntity nlbe)
+            nlbe.updateHeldClipboard(player);
         playFeedbackSound(this);
     }
 

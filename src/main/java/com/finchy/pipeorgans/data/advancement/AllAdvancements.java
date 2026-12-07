@@ -141,16 +141,10 @@ public class AllAdvancements implements DataProvider {
 
     // reed branch
 
-    BRASS_REED = create("brass_reed", b -> b.icon(AllItems.BRASS_REED)
-            .title("Are you Reed-y?")
-            .description("Assemble a Reed Pipe by deploying a Boot, Brass Reed and Tuning Wire onto a Pipe Base")
-            .after(PIPE_BASE)
-            .whenIconCollected()),
-
     TROMPETTE = create("trompette", b -> b.icon(AllBlocks.TROMPETTE)
             .title("HONK")
             .description("Place a Trompette pipe")
-            .after(BRASS_REED)
+            .after(PIPE_BASE)
             .whenBlockPlaced(AllBlocks.TROMPETTE)),
 
     CHAMADE = create("chamade", b -> b.icon(AllBlocks.CHAMADE)

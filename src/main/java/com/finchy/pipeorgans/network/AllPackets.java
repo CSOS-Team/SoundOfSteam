@@ -25,12 +25,7 @@ public enum AllPackets {
     MIDI_MESSAGE(KBRMidiMessagePacket.class, KBRMidiMessagePacket::new, PLAY_TO_SERVER),
     KBR_STOP(KBRStopUsingPacket.class, KBRStopUsingPacket::new, PLAY_TO_SERVER),
     MIDI_UPLOAD(MidiUploadPacket.class, MidiUploadPacket::new, PLAY_TO_SERVER),
-    TRACKER_BAR_GUI(TrackerBarGUIPacket.class, TrackerBarGUIPacket::new, PLAY_TO_SERVER),
-    NOTE_LINK_UPDATE_FROM_CLIPBOARD(NoteLinkUpdateFromClipboardPacket.class, NoteLinkUpdateFromClipboardPacket::new, PLAY_TO_SERVER),
-    
-    // server to client
-    CLIPBOARD_ASSISTED_PLACEMENT(ClipboardAssistedPlacementPacket.class, ClipboardAssistedPlacementPacket::new, PLAY_TO_CLIENT),
-    REDSTONE_LINK_NETWORK_DEBUG_INFO(RedstoneLinkNetworkDebugInfoPacket.class, RedstoneLinkNetworkDebugInfoPacket::new, NetworkDirection.PLAY_TO_CLIENT);
+    TRACKER_BAR_GUI(TrackerBarGUIPacket.class, TrackerBarGUIPacket::new, PLAY_TO_SERVER);
 
     public static final ResourceLocation CHANNEL_NAME = PipeOrgans.asResource("main");
     public static final int NETWORK_VERSION = 3;

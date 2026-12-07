@@ -4,7 +4,7 @@ import com.finchy.pipeorgans.content.pipes.generic.GenericPipeBlock;
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
 import com.finchy.pipeorgans.init.AllSoundEvents;
 import com.finchy.pipeorgans.init.AllTriggers;
-import com.finchy.pipeorgans.util.RangedPowerAdvancement;
+import com.finchy.pipeorgans.advancement.RadiusAdvancement;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.steamEngine.SteamJetParticleData;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -68,8 +68,8 @@ public class BaseBlockEntity extends SmartBlockEntity {
         // Advancement logic
         if (!level.isClientSide) {
             if (powered && !wasPoweredLastTick) {
-                RangedPowerAdvancement.trigger(level, worldPosition, 16,
-                        AllTriggers.STEAM_BASE::trigger
+                RadiusAdvancement.trigger(level, worldPosition, 16,
+                        AllTriggers.STEAM_BASE_TRIGGER::trigger
                 );
             }
             wasPoweredLastTick = powered;

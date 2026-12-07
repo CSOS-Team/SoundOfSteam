@@ -1,10 +1,13 @@
 package com.finchy.pipeorgans.content.pipes.generic;
 
+import com.finchy.pipeorgans.PipeOrgans;
 import com.finchy.pipeorgans.compat.ModCompat;
 import com.finchy.pipeorgans.compat.create_connected.CreateConnectedCompat;
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
+import com.finchy.pipeorgans.infrastructure.schematics.IHaveSpecialSchematicPlacement;
 import com.finchy.pipeorgans.init.AllTriggers;
 import com.simibubi.create.AllSoundEvents;
+import com.simibubi.create.content.decoration.steamWhistle.WhistleBlock;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.tank.FluidTankBlock;
@@ -14,6 +17,8 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,10 +53,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings({"NullableProblems", "deprecation"})
-public abstract class GenericPipeBlock extends Block implements PipeBehaviour, IBE<GenericPipeBlockEntity>, IWrenchable {
+public abstract class GenericPipeBlock extends Block implements PipeBehaviour, IBE<GenericPipeBlockEntity>, IWrenchable, IHaveSpecialSchematicPlacement {
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final BooleanProperty WALL = BooleanProperty.create("wall");
+    public static final BooleanProperty WALL = WhistleBlock.WALL;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final EnumProperty<PipeSize> SIZE = EnumProperty.create("size", PipeSize.class);
 
@@ -86,6 +91,22 @@ public abstract class GenericPipeBlock extends Block implements PipeBehaviour, I
         this.growSound = pipeMaterial.getGrowSound();
 
         this.voxelShapeGetter = voxelShapeGetter;
+    }
+
+    // this relies on the pitch being set in GenericPipeBlockEntity.reevaluatePitchForSchematic(
+    @Override
+    public void placeForSchematic(Level world, BlockState state, BlockPos target, ItemStack stack, @Nullable CompoundTag data) {
+        world.setBlock(target, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        if (data != null && data.contains("Pitch", Tag.TAG_INT)) {
+            int pitch = data.getInt("Pitch");
+            if (pitch > 0) {
+                for (int i = 1; i <= pitch; i++) {
+                    incrementSize(world, target, false);
+                }
+            }
+        } else {
+            PipeOrgans.LOGGER.error("Schematic missing NBT data for pipe at {}", target);
+        }
     }
 
     public boolean isHorizontal() {
@@ -248,13 +269,12 @@ public abstract class GenericPipeBlock extends Block implements PipeBehaviour, I
             if (be instanceof GenericPipeBlockEntity pipeBE) {
                 if (!pLevel.isClientSide && pPlayer instanceof ServerPlayer sp) {
                     pipeBE.setGoggles(!pipeBE.hasGoggles());
-                    pipeBE.setChanged();
-                    pipeBE.sendData();
+                    pipeBE.notifyUpdate();
                     SoundEvent goggleSound;
                     goggleSound = SoundEvents.ARMOR_EQUIP_GENERIC;
                     pLevel.playSound(null, pPos, goggleSound, SoundSource.BLOCKS, 0.5f, 1f);
 
-                    AllTriggers.PIPE_GOGGLES.trigger(sp);
+                    AllTriggers.PIPE_GOGGLES_TRIGGER.trigger(sp);
                     /*
                     //In case you want the pipes to eat your goggles
                     if (!pPlayer.isCreative())

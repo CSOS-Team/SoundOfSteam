@@ -4,7 +4,7 @@ import com.finchy.pipeorgans.content.pipes.generic.*;
 import com.finchy.pipeorgans.content.pipes.generic.subtypes.QuadrupleExtensionBlock;
 import com.finchy.pipeorgans.content.pipes.generic.subtypes.QuadruplePipeBlock;
 import com.finchy.pipeorgans.init.*;
-import com.finchy.pipeorgans.util.RangedPowerAdvancement;
+import com.finchy.pipeorgans.advancement.RadiusAdvancement;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
@@ -234,8 +234,8 @@ public class Piccolo {
             if (!level.isClientSide) {
                 if (powerState.tickAndCheckRisingEdge(level, this)
                         && getBlockState().getValue(Piccolo.WATERLOGGED)) {
-                    RangedPowerAdvancement.trigger(level, worldPosition, 16,
-                            AllTriggers.WATER_PIPE::trigger
+                    RadiusAdvancement.trigger(level, worldPosition, 16,
+                            AllTriggers.WATER_PIPE_TRIGGER::trigger
                     );
                 }
                 return;

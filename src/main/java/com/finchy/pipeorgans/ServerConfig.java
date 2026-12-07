@@ -24,11 +24,6 @@ public class ServerConfig {
     private static final ForgeConfigSpec.IntValue MIDI_IDLE_TIMEOUT = BUILDER
             .comment("Amount of game ticks without new packets arriving until an active MIDI upload process is discarded.")
             .defineInRange("midi.idiIdleTimeout", 600, 100, 1200);
-
-    private static final ForgeConfigSpec.BooleanValue CLIPBOARD_ASSISTED_PLACEMENT_ENABLED = BUILDER
-            .comment("Enable clipboard-assisted placement mechanic on the server. Players can still have it disabled on the client side.")
-            .worldRestart()
-            .define("clipboardAssistedPlacementEnabled", true);
 /*
     private static final ForgeConfigSpec.IntValue TRACKER_BAR_IMPACT = BUILDER
             .comment("Stress impact multiplier for the Tracker Bar")
@@ -53,7 +48,6 @@ public class ServerConfig {
             maxMidiFiles = MAX_MIDI_FILES.get();
             maxMidiPacketSize = MAX_MIDI_PACKET_SIZE.get();
             midiIdleTimeout = MIDI_IDLE_TIMEOUT.get();
-            clipboardAssistedPlacementEnabled = CLIPBOARD_ASSISTED_PLACEMENT_ENABLED.get();
            // trackerBarImpact = TRACKER_BAR_IMPACT.get();
         }
     }
@@ -64,7 +58,6 @@ public class ServerConfig {
             maxMidiFiles = MAX_MIDI_FILES.get();
             maxMidiPacketSize = MAX_MIDI_PACKET_SIZE.get();
             midiIdleTimeout = MIDI_IDLE_TIMEOUT.get();
-            clipboardAssistedPlacementEnabled = CLIPBOARD_ASSISTED_PLACEMENT_ENABLED.get();
           //  trackerBarImpact = TRACKER_BAR_IMPACT.get();
         }
     }

@@ -10,6 +10,7 @@ import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -30,8 +33,10 @@ public class NoteLinkBehaviour extends BlockEntityBehaviour implements IRedstone
         RECEIVE
     }
 
-    private RedstoneLinkNetworkHandler.Frequency keyFrequency;
-    private PipePitch pitch;
+    RedstoneLinkNetworkHandler.Frequency keyFrequency;
+    PipePitch pitch;
+    
+    ValueBoxTransform keySlot;
 
     public boolean newPosition;
     private Mode mode;
@@ -40,22 +45,25 @@ public class NoteLinkBehaviour extends BlockEntityBehaviour implements IRedstone
 
     private Runnable onLoadedCallback = null;
 
-    protected NoteLinkBehaviour(SmartBlockEntity be) {
+    protected NoteLinkBehaviour(SmartBlockEntity be, ValueBoxTransform slot) {
         super(be);
         keyFrequency = RedstoneLinkNetworkHandler.Frequency.EMPTY;
         pitch = PipePitch.DEFAULT;
+        keySlot = slot;
         newPosition = true;
     }
 
-    public static NoteLinkBehaviour receiver(SmartBlockEntity be, IntConsumer updateSignalCallback) {
-        NoteLinkBehaviour noteLinkBehaviour = new NoteLinkBehaviour(be);
+    public static NoteLinkBehaviour receiver(SmartBlockEntity be, ValueBoxTransform slot,
+                                             IntConsumer updateSignalCallback) {
+        NoteLinkBehaviour noteLinkBehaviour = new NoteLinkBehaviour(be, slot);
         noteLinkBehaviour.updateSignalCallback = updateSignalCallback;
         noteLinkBehaviour.mode = Mode.RECEIVE;
         return noteLinkBehaviour;
     }
 
-    public static NoteLinkBehaviour transmitter(SmartBlockEntity be, IntSupplier transmission) {
-        NoteLinkBehaviour noteLinkBehaviour = new NoteLinkBehaviour(be);
+    public static NoteLinkBehaviour transmitter(SmartBlockEntity be, ValueBoxTransform slot,
+                                                IntSupplier transmission) {
+        NoteLinkBehaviour noteLinkBehaviour = new NoteLinkBehaviour(be, slot);
         noteLinkBehaviour.transmission = transmission;
         noteLinkBehaviour.mode = Mode.TRANSMIT;
         return noteLinkBehaviour;
@@ -90,28 +98,25 @@ public class NoteLinkBehaviour extends BlockEntityBehaviour implements IRedstone
     }
 
     @Override
-    public void setReceivedStrength(int power) {
+    public void setReceivedStrength(int networkPower) {
         if (!newPosition)
             return;
-        updateSignalCallback.accept(power);
+        updateSignalCallback.accept(networkPower);
     }
 
     public void notifySignalChange() {
-        Create.REDSTONE_LINK_NETWORK_HANDLER.updateNetworkOf(getWorld(), this);
+        getHandler().updateNetworkOf(getWorld(), this);
     }
 
     @Override
     public void initialize() {
+        super.initialize();
         //PipeOrgans.LOGGER.debug("NoteLinkBehaviour initializing at {}", blockEntity.getBlockPos());
         if (onLoadedCallback == null)
-            if (blockEntity instanceof NoteLinkBehaviourSubscriber nlbs)
-                onLoadedCallback = nlbs::onNoteLinkBehaviorLoaded;
-            else
-                onLoadedCallback = () -> PipeOrgans.LOGGER.warn("Empty NoteLinkBehaviour onLoadedCallback. Block Entities should implement NoteLinkBehaviourSubscriber");
-        super.initialize();
+            onLoadedCallback = () -> PipeOrgans.LOGGER.warn("Empty NoteLinkBehaviour onLoadedCallback.");
         if (getWorld().isClientSide)
             return;
-        connectToNetwork();
+        getHandler().addToNetwork(getWorld(), this);
         newPosition = true;
     }
 
@@ -125,7 +130,7 @@ public class NoteLinkBehaviour extends BlockEntityBehaviour implements IRedstone
         super.unload();
         if (getWorld().isClientSide)
             return;
-        disconnectFromNetwork();
+        getHandler().removeFromNetwork(getWorld(), this);
     }
 
     @Override
@@ -150,7 +155,6 @@ public class NoteLinkBehaviour extends BlockEntityBehaviour implements IRedstone
         newPosition = positionInTag != positionKey;
 
         super.read(nbt,  clientPacket);
-
         keyFrequency = RedstoneLinkNetworkHandler.Frequency.of(ItemStack.of(nbt.getCompound("Key")));
 
         if (!nbt.contains("Pitch"))
@@ -164,10 +168,115 @@ public class NoteLinkBehaviour extends BlockEntityBehaviour implements IRedstone
             onLoadedCallback.run();
         //PipeOrgans.LOGGER.debug("NoteLinkBehaviour read from NBT: keyFrequency={}, pitch={}, newPos={}", keyFrequency.getStack(), pitch.getNormalizedName(), newPosition);
     }
+    
+    public void rightClickKeyFrequency(Player player, ItemStack stack) {
+        setKeyFrequency(stack);
+        updateHeldClipboard(player);
+    }
+
+    public void setKeyFrequency(ItemStack stack) {
+        stack = stack.copy();
+        stack.setCount(1);
+        ItemStack toCompare = getKey();
+        boolean changed = !ItemStack.isSameItemSameTags(stack, toCompare);
+
+        if (changed)
+            getHandler().removeFromNetwork(getWorld(), this);
+
+        this.keyFrequency = RedstoneLinkNetworkHandler.Frequency.of(stack);
+        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour changed key frequency to {}", keyFrequency.getStack());
+
+        if (!changed)
+            return;
+
+        blockEntity.sendData();
+        getHandler().addToNetwork(getWorld(), this);
+        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour updated network connection after key frequency change");
+    }
+
+    public void setPitch(PipePitch newPitch) {
+        boolean changed = !(pitch.getNormalizedName().equals(newPitch.getNormalizedName()));
+        if (changed)
+            getHandler().removeFromNetwork(getWorld(), this);
+
+        pitch = newPitch;
+        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour changed pitch to {}", pitch.getNormalizedName());
+
+        if (!changed)
+            return;
+
+        blockEntity.sendData();
+        getHandler().addToNetwork(getWorld(), this);
+        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour updated network connection after pitch change");
+    }
+
+    @Override
+    public BehaviourType<?> getType() {
+        return TYPE;
+    }
+
+    private RedstoneLinkNetworkHandler getHandler() {
+        return Create.REDSTONE_LINK_NETWORK_HANDLER;
+    }
+    
+    public boolean testHit(Vec3 hit) {
+        BlockState state = blockEntity.getBlockState();
+        Vec3 localHit = hit.subtract(Vec3.atLowerCornerOf(blockEntity.getBlockPos()));
+        return keySlot.testHit(getWorld(), getPos(), state, localHit);
+    }
+
+    @Override
+    public boolean isAlive() {
+        Level level = getWorld();
+        BlockPos pos = getPos();
+        if (blockEntity.isChunkUnloaded())
+            return false;
+        if (blockEntity.isRemoved())
+            return false;
+        if (!level.isLoaded(pos))
+            return false;
+        return level.getBlockEntity(pos) == blockEntity;
+    }
+
+    @Override
+    public BlockPos getLocation() {
+        return getPos();
+    }
+
+    @Override
+    public String getClipboardKey() {
+        return "MusicalFrequency";
+    }
 
 
+    //todo: move clipboard behaviour from behaviour into block entity
+    //todo: add ability to copy/paste between note links and redstone links
 
-    public void updateHeldClipboard(Player player, boolean forceInvertMode) {
+    @Override
+    public boolean writeToClipboard(CompoundTag tag, Direction side) {
+        tag.put("Key", keyFrequency.getStack().serializeNBT());
+        tag.putString("Pitch", pitch.getNormalizedName());
+        return true;
+    }
+
+    @Override
+    public boolean readFromClipboard(CompoundTag tag, Player player, Direction side, boolean simulate) {
+        if (!tag.contains("Key") || !tag.contains("Pitch"))
+            return false;
+        if (simulate) return true;
+
+        setKeyFrequency(ItemStack.of(tag.getCompound("Key")));
+        PipePitch readPitch = PipePitch.fromNormalizedName(tag.getString("Pitch"));
+        setPitch(readPitch);
+        
+        if (blockEntity instanceof NoteLinkBlockEntity nlbe) {
+            nlbe.setPitchSlot(readPitch);
+        }
+        
+        return true;
+    }
+
+    public void updateHeldClipboard(Player player) {
         ItemStack mainhand = player.getMainHandItem(); // get item in mainhand
         boolean mainhandIsClipboard = mainhand.is(com.simibubi.create.AllBlocks.CLIPBOARD.asItem());
         ItemStack offhand = player.getOffhandItem(); // get item in offhand
@@ -203,104 +312,6 @@ public class NoteLinkBehaviour extends BlockEntityBehaviour implements IRedstone
             copiedTag.put("MusicalFrequency", noteLinkTag);
             clipboardStack.getOrCreateTag().put("CopiedValues", copiedTag); // apply the tags to the clipboard
         }
-    }
-
-    public void updateHeldClipboard(Player player){
-        updateHeldClipboard(player, false);
-    }
-
-
-
-    @Override
-    public BehaviourType<?> getType() {
-        return TYPE;
-    }
-
-    private RedstoneLinkNetworkHandler getHandler() {
-        return Create.REDSTONE_LINK_NETWORK_HANDLER;
-    }
-
-    @Override
-    public boolean isAlive() {
-        Level level = getWorld();
-        BlockPos pos = getPos();
-        if (blockEntity.isChunkUnloaded())
-            return false;
-        if (blockEntity.isRemoved())
-            return false;
-        if (!level.isLoaded(pos))
-            return false;
-        return level.getBlockEntity(pos) == blockEntity;
-    }
-
-    @Override
-    public BlockPos getLocation() {
-        return getPos();
-    }
-
-    @Override
-    public String getClipboardKey() {
-        return "MusicalFrequency";
-    }
-
-    @Override
-    public boolean writeToClipboard(CompoundTag tag, Direction side) {
-        tag.put("Key", keyFrequency.getStack().serializeNBT());
-        tag.putString("Pitch", pitch.getNormalizedName());
-        return true;
-    }
-
-    @Override
-    public boolean readFromClipboard(CompoundTag tag, Player player, Direction side, boolean simulate) {
-        if (!tag.contains("Key") || !tag.contains("Pitch"))
-            return false;
-        if (simulate) return true;
-
-        setPitch(PipePitch.fromNormalizedName(tag.getString("Pitch")));
-        setKeyFrequency(ItemStack.of(tag.getCompound("Key")));
-        return true;
-    }
-
-    protected void disconnectFromNetwork() {
-        Create.REDSTONE_LINK_NETWORK_HANDLER.removeFromNetwork(getWorld(), this);
-    }
-
-    protected void connectToNetwork() {
-        blockEntity.sendData();
-        Create.REDSTONE_LINK_NETWORK_HANDLER.addToNetwork(getWorld(), this);
-    }
-
-    public void setKeyFrequency(ItemStack stack) {
-        stack = stack.copy();
-        stack.setCount(1);
-        ItemStack toCompare = getKey();
-        boolean changed = !ItemStack.isSameItemSameTags(stack, toCompare);
-
-        if (changed)
-            disconnectFromNetwork();
-
-        this.keyFrequency = RedstoneLinkNetworkHandler.Frequency.of(stack);
-        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour changed key frequency to {}", keyFrequency.getStack());
-
-        if (!changed)
-            return;
-
-        connectToNetwork();
-        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour updated network connection after key frequency change");
-    }
-
-    public void setPitch(PipePitch pitch) {
-        disconnectFromNetwork();
-
-        this.pitch = pitch;
-        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour changed pitch to {}", pitch.getNormalizedName());
-
-        connectToNetwork();
-        //PipeOrgans.LOGGER.debug("NoteLinkBehaviour updated network connection after pitch change");
-    }
-
-    public boolean hasNewPos() {
-        return newPosition;
     }
 
     public void ackNewPos() {

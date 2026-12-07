@@ -1,4 +1,4 @@
-package com.finchy.pipeorgans.infrastructure.itemValueBox;
+package com.finchy.pipeorgans.content.noteLink;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -13,10 +13,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber
-public class ItemValueBoxEventHandler {
+public class NoteLinkHandler {
     @SubscribeEvent
     public static void onBlockActivated(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
@@ -24,20 +25,23 @@ public class ItemValueBoxEventHandler {
         Player player = event.getEntity();
         ItemStack held = event.getItemStack();
 
-        if (player.isSpectator() || player.isShiftKeyDown()) return;
-        if (AllItems.WRENCH.isIn(held)) return;
+        if (player.isSpectator() || player.isShiftKeyDown())
+            return;
 
-        ItemValueBoxBehaviour behaviour = BlockEntityBehaviour.get(level, pos, ItemValueBoxBehaviour.TYPE);
-        if (behaviour == null) return;
+        NoteLinkBehaviour behaviour = BlockEntityBehaviour.get(level, pos, NoteLinkBehaviour.TYPE);
+        if (behaviour == null)
+            return;
 
         BlockHitResult ray = RaycastHelper.rayTraceRange(level, player, 10);
-        if (ray == null) return;
+        if (ray == null)
+            return;
 
-        int boxGroup = behaviour.testHit(ray.getLocation());
-        if (boxGroup == -1) return;
-
-        var result = behaviour.onInteract(boxGroup, held, player);
-        if (result == InteractionResult.SUCCESS) {
+        if (AllItems.WRENCH.isIn(held))
+            return;
+        
+        if (behaviour.testHit(ray.getLocation())) {
+            if (event.getSide() != LogicalSide.CLIENT)
+                behaviour.rightClickKeyFrequency(player, held);
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, .25f, .1f);

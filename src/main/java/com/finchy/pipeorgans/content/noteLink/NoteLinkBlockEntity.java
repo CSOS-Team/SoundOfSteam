@@ -1,7 +1,5 @@
 package com.finchy.pipeorgans.content.noteLink;
 
-import com.finchy.pipeorgans.PipeOrgans;
-import com.finchy.pipeorgans.infrastructure.itemValueBox.ItemValueBoxBehaviour;
 import com.finchy.pipeorgans.infrastructure.pipePitchScrollValue.PipePitchScrollValueBehaviour;
 import com.finchy.pipeorgans.init.AllBlocks;
 import com.finchy.pipeorgans.util.PipePitch;
@@ -29,7 +27,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBehaviourSubscriber {
+public class NoteLinkBlockEntity extends SmartBlockEntity {
 
     protected static final float SLOT_OUTWARD_OFFSET = 2.5f;
 
@@ -93,7 +91,6 @@ public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBeh
     private boolean transmitter;
 
     private NoteLinkBehaviour link;
-    private ItemValueBoxBehaviour keySlot;
     private PipePitchScrollValueBehaviour pitchSlot;
 
     public NoteLinkBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -103,30 +100,27 @@ public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBeh
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        ItemValueBoxBehaviour.ItemValueBoxGroup keySlotGroup = new ItemValueBoxBehaviour.ItemValueBoxGroup(
-                Set.of(KEY_SLOT_TRANSFORM),
-                (held, player) -> {
-                    setKey(held);
-                    updateHeldClipboard(player);
-                    return InteractionResult.SUCCESS;
-                },
-                this::getKey,
-                Component.translatable("block.pipeorgans.note_link.key_slot.label"),
-                List.of()
-        );
+        pitchSlot = new PipePitchScrollValueBehaviour(
+                this, PITCH_SLOT_TRANSFORM,
+                Component.translatable("block.pipeorgans.note_link.pitch_slot.label")
+        ).withPipePitchCallback(this::setPitch); // when value is changed, update the pitch in the block entity
+        behaviours.add(pitchSlot);
+        
+        transmitter = isTransmitterBlock();
+        createNoteLink();
+        behaviours.add(link);
+    }
 
-        behaviours.add(keySlot = new ItemValueBoxBehaviour(this, List.of(keySlotGroup)));
-        behaviours.add(pitchSlot = new PipePitchScrollValueBehaviour(this, PITCH_SLOT_TRANSFORM, Component.translatable("block.pipeorgans.note_link.pitch_slot.label"))
-                .withPipePitchCallback(this::setPitch)
-        );
+    @Override
+    public void addBehavioursDeferred(List<BlockEntityBehaviour> behaviours) {
         createNoteLink();
         behaviours.add(link);
     }
 
     protected void createNoteLink() {
-        link = (transmitter ? NoteLinkBehaviour.transmitter(this, this::getTransmittedSignal)
-                : NoteLinkBehaviour.receiver(this, this::setReceivedSignal))
-                .withOnLoadedCallback(this::onNoteLinkBehaviorLoaded);
+        link = (transmitter ? NoteLinkBehaviour.transmitter(this, KEY_SLOT_TRANSFORM, this::getTransmittedSignal)
+                : NoteLinkBehaviour.receiver(this, KEY_SLOT_TRANSFORM, this::setReceivedSignal))
+                .withOnLoadedCallback(() -> setPitchSlot(link.getPitch())); // when note link behaviour is loaded, update the pitch slot to match
     }
 
     public int getTransmittedSignal() {
@@ -162,7 +156,7 @@ public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBeh
 
 		receivedSignal = compound.getInt("Receive");
 		receivedSignalChanged = compound.getBoolean("ReceivedChanged");
-		if (level == null || level.isClientSide || !link.hasNewPos())
+		if (level == null || level.isClientSide || !link.newPosition)
 			transmittedSignal = compound.getInt("Transmit");
 
         //PipeOrgans.LOGGER.debug("Loaded NoteLink ({}): '{}'", getBlockPos(), compound.getAsString());
@@ -194,10 +188,9 @@ public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBeh
         if (link != null)
             link.setPitch(pitch);
     }
-
-    public void onNoteLinkBehaviorLoaded() {
-        pitchSlot.setValueSilent(link.getPitch());
-        //PipeOrgans.LOGGER.debug("NoteLinkBlockEntity.onNoteLinkBehaviorLoaded: synced key and pitch from NoteLinkBehaviour at {}, now key={}, pitch={}", worldPosition, link.getKey(), link.getPitch().getNormalizedName());
+    
+    public void setPitchSlot(PipePitch pitch) {
+        pitchSlot.setValueSilent(pitch);
     }
 
     @Override
@@ -242,13 +235,6 @@ public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBeh
         updateSelfAndAttached(getBlockState());
     }
 
-    // Block destroyed or replaced. Requires Block to call IBE::onRemove
-    @Override
-    public void destroy() {
-        //PipeOrgans.LOGGER.debug("NoteLinkBlockEntity.destroy called at {}", worldPosition);
-        super.destroy();
-    }
-
     public void updateSelfAndAttached(BlockState blockState) {
         if (level == null)
             return; // safety check, also so IDEA stops complaining
@@ -269,19 +255,32 @@ public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBeh
     public int getReceivedSignal() {
         return receivedSignal;
     }
+    
+    public void handleHeldClipboard(Player player, ItemStack offhand) {
+        if (!offhand.is(com.simibubi.create.AllBlocks.CLIPBOARD.asItem())) return; // return if player isn't holding a clipboard in offhand
 
+        CAPDirection direction = !player.isShiftKeyDown() ? CAPDirection.FORWARD : CAPDirection.BACKWARD;
 
+        if (offhand.hasTag() &&
+                offhand.getTag().contains("CopiedValues") &&
+                offhand.getTagElement("CopiedValues").contains("MusicalFrequency")) { // if the clipboard has anything specifically about note links in its NBT
 
-    public void applyClipboardSettings(CompoundTag clipboardTag, boolean copyMode) {
+            CompoundTag musicalFreqTag = offhand.getTagElement("CopiedValues").getCompound("MusicalFrequency"); // get the NBT data relating to note links
+            PipePitch pitch = PipePitch.fromNormalizedName(musicalFreqTag.getString("Pitch"));
+            PipePitch next = direction.map(pitch.next(), pitch.prev()); // get the pitch above/below what's written on the clipboard
+            
+            boolean shouldBeReceiver = musicalFreqTag.getBoolean("Receiver");
+            
+            applyClipboardSettings(next, ItemStack.of(musicalFreqTag.getCompound("Key")), shouldBeReceiver);
+        }
+        
+        updateHeldClipboard(player);
+    }
 
-        boolean shouldBeReceiver = clipboardTag.getBoolean("Receiver");
-
-        PipePitch next = PipePitch.fromNormalizedName(clipboardTag.getString("Pitch")); // get the pitch above what's written on the clipboard
-//        PipePitch next = direction.map(pitch.next(), pitch.prev()); // get the pitch above/below what's written on the clipboard
-
-        setPitch(next); // set the new pitch
-        pitchSlot.setValueSilent(next); // set the new pitch on the scroll box
-        setKey(Objects.requireNonNull(ItemStack.of(clipboardTag.getCompound("Key")))); // set the new key
+    public void applyClipboardSettings(PipePitch pitch, ItemStack key, boolean shouldBeReceiver) {
+        setPitch(pitch); // set the new pitch
+        setPitchSlot(pitch); // set the new pitch on the scroll box
+        setKey(Objects.requireNonNull(key)); // set the new key
 
         NoteLinkBehaviour prev = link;
         removeBehaviour(NoteLinkBehaviour.TYPE);
@@ -292,7 +291,7 @@ public class NoteLinkBlockEntity extends SmartBlockEntity implements NoteLinkBeh
 
         updateSelfAndAttached(getBlockState());
         //PipeOrgans.LOGGER.debug("NoteLinkBlockEntity.applyClipboardSettings: about to apply mode change: copyMode={}, shouldBeReceiver={}, currentMode={}", copyMode, shouldBeReceiver, transmitter ? "TRANSMITTER" : "RECEIVER");
-        if (copyMode && (shouldBeReceiver == transmitter)) {
+        if (shouldBeReceiver == transmitter) {
             //PipeOrgans.LOGGER.debug("NoteLinkBlockEntity.applyClipboardSettings: changing mode to {}", shouldBeReceiver ? "RECEIVER" : "TRANSMITTER");
             BlockState currentState = getBlockState();
             level.setBlockAndUpdate(worldPosition, currentState.setValue(NoteLinkBlock.RECEIVER, shouldBeReceiver));

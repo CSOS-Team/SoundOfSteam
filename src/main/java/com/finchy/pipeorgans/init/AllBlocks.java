@@ -15,7 +15,9 @@ import com.finchy.pipeorgans.content.pipes.generic.StopSize;
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
 import com.finchy.pipeorgans.content.windchest.WindchestMasterBlock;
 import com.finchy.pipeorgans.data.AssetLookup;
+import com.finchy.pipeorgans.data.BlockStateGen;
 import com.finchy.pipeorgans.data.BlockStateGen.*;
+import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
@@ -35,6 +37,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.finchy.pipeorgans.init.AllTags.AllBlockTags.VALID_WHISTLE;
 import static com.simibubi.create.api.behaviour.display.DisplaySource.displaySource;
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.*;
@@ -52,7 +55,7 @@ public class AllBlocks {
     public static final BlockEntry<BaseBlock> BASE = REGISTRATE.block("base", BaseBlock::new)
             .initialProperties(() -> Blocks.COPPER_BLOCK)
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
-            .tag(AllTags.AllBlockTags.VALID_WHISTLE.tag)
+            .tag(VALID_WHISTLE.tag)
             .transform(pickaxeOnly())
             .blockstate(new BaseGenerator()::generate)
             .item()
@@ -130,7 +133,7 @@ public class AllBlocks {
             .register();
 
     //Pipes go here
-    public static List<BlockEntry<? extends GenericPipeBlock>> PIPE_BLOCKS = new ArrayList<>();
+    public static List<BlockEntry<? extends GenericPipeBlock>> PIPE_BLOCK_ENTRIES = new ArrayList<>();
 
     public static final BlockEntry<Diapason.DiapasonBlock> DIAPASON = registerPipeBlock(
             "diapason",
@@ -468,9 +471,7 @@ public class AllBlocks {
             .item()
             .transform(customItemModel("_", "transmitter"))
             .register();
-
-
-//register block
+    
     //register pipe block
     private static <T extends GenericPipeBlock> BlockEntry<T> registerPipeBlock( // overload for blocks without lang overrides
             String name, NonNullFunction<BlockBehaviour.Properties, T> factory,
@@ -479,14 +480,15 @@ public class AllBlocks {
 
         BlockEntry<T> entry = REGISTRATE.block(name, factory)
                 .initialProperties(initialPropertiesCopier)
-                .tag(AllTags.AllBlockTags.VALID_WHISTLE.tag)
-                .blockstate(new PipeGenerator()::generate)
+                .tag(VALID_WHISTLE.tag)
+                .blockstate(BlockStateGen.pipe())
                 .item((b, p) -> new GenericPipeBlockItem(b, p, stopsize))
                 .transform(customItemModel())
                 .tag(toolTag)
+                .tag(com.simibubi.create.AllTags.AllBlockTags.BRITTLE.tag)
                 .register();
 
-        PIPE_BLOCKS.add(entry);
+        PIPE_BLOCK_ENTRIES.add(entry);
         return entry;
     }
 
@@ -498,15 +500,16 @@ public class AllBlocks {
 
         BlockEntry<T> entry = REGISTRATE.block(name, factory)
                 .initialProperties(initialPropertiesCopier)
-                .tag(AllTags.AllBlockTags.VALID_WHISTLE.tag)
-                .blockstate(new PipeGenerator()::generate)
+                .tag(VALID_WHISTLE.tag)
+                .blockstate(BlockStateGen.pipe())
                 .item((b, p) -> new GenericPipeBlockItem(b, p, stopsize))
                 .transform(customItemModel())
                 .tag(toolTag)
+                .tag(com.simibubi.create.AllTags.AllBlockTags.BRITTLE.tag)
                 .lang(nameOverride)
                 .register();
 
-        PIPE_BLOCKS.add(entry);
+        PIPE_BLOCK_ENTRIES.add(entry);
         return entry;
     }
 
@@ -520,6 +523,7 @@ public class AllBlocks {
                 .initialProperties(initialPropertiesCopier)
                 .blockstate(new PipeExtensionGenerator()::generate)
                 .tag(toolTag)
+                .tag(com.simibubi.create.AllTags.AllBlockTags.BRITTLE.tag)
                 .register();
     }
 
@@ -533,6 +537,7 @@ public class AllBlocks {
                 .initialProperties(initialPropertiesCopier)
                 .blockstate(new PipeExtensionGenerator()::generate)
                 .tag(toolTag)
+                .tag(com.simibubi.create.AllTags.AllBlockTags.BRITTLE.tag)
                 .lang(nameOverride)
                 .register();
     }

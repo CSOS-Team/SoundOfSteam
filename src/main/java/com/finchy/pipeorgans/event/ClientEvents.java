@@ -2,6 +2,7 @@ package com.finchy.pipeorgans.event;
 
 import com.finchy.pipeorgans.PipeOrgans;
 import com.finchy.pipeorgans.PipeOrgansClient;
+import com.finchy.pipeorgans.content.noteLink.NoteLinkRenderer;
 import com.finchy.pipeorgans.gui.ClientsideGUIWrapper;
 import com.finchy.pipeorgans.init.AllPartialModels;
 import com.finchy.pipeorgans.midi.client.ClientMidiHandler;
@@ -53,6 +54,7 @@ public class ClientEvents {
                 return;
             PipeOrgansClient.MIDI_SENDER.tick();
             ClientMidiHandler.tick();
+            NoteLinkRenderer.tick();
         }
     }
 

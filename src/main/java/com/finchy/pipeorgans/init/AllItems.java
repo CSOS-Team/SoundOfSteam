@@ -42,9 +42,6 @@ public class AllItems {
             IRON_BOOT = REGISTRATE
                     .item("iron_boot", Item::new)
                     .onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.pipeorgans.iron_boot"))
-                    .register(),
-            BRASS_REED = REGISTRATE
-                    .item("brass_reed", Item::new)
                     .register();
 
     public static final ItemEntry<Item>

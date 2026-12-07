@@ -16,15 +16,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
@@ -55,6 +52,7 @@ public class PipeOrgans {
 
         AllBlocks.register();
         AllBlockEntities.register();
+        AllBlockMovementChecks.register();
         AllDisplaySources.register();
         AllItems.register();
         AllSoundEvents.register(modEventBus);
@@ -63,8 +61,9 @@ public class PipeOrgans {
         AllMenuTypes.register();
         AllPackets.registerPackets();
 
-        modEventBus.addListener(EventPriority.LOWEST, PipeOrgansDatagen::gatherData);
         modEventBus.addListener(PipeOrgans::init);
+        modEventBus.addListener(EventPriority.HIGHEST, PipeOrgansDatagen::gatherDataHighPriority);
+        modEventBus.addListener(EventPriority.LOWEST, PipeOrgansDatagen::gatherData);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> PipeOrgansClient.onCtorClient(modEventBus, MinecraftForge.EVENT_BUS));
 
         MinecraftForge.EVENT_BUS.register(this);
@@ -76,18 +75,6 @@ public class PipeOrgans {
     public static void init(FMLCommonSetupEvent event) {
         event.enqueueWork(AllAdvancements::register);
         event.enqueueWork(AllTriggers::register);
-    }
-
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {}
-
-    @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static class ClientModEvents {
-
-        @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event) {
-            AllPartialModels.init();
-        }
     }
 
 

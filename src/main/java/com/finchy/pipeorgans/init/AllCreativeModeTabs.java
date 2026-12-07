@@ -15,10 +15,11 @@ public class AllCreativeModeTabs {
 
     public static final RegistryObject<CreativeModeTab> PIPE_ORGANS = CREATIVE_MODE_TABS.register("pipe_organs",
             () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(AllBlocks.DIAPASON.get()))
+                    .icon(() -> new ItemStack(AllBlocks.TROMPETTE.get()))
                     .title(Component.translatable("pipeorgans.creativetab.pipes"))
                     .displayItems((itemDisplayParameters, output) -> {
 
+                        output.accept(AllBlocks.PICCOLO.get());
                         output.accept(AllBlocks.DIAPASON.get());
                         output.accept(AllBlocks.PRESTANT.get());
                         //output.accept(AllBlocks.OKTAV.get());
@@ -29,7 +30,6 @@ public class AllCreativeModeTabs {
                         output.accept(AllBlocks.GEDECKT.get());
                         output.accept(AllBlocks.ROHRFLOTE.get());
                         output.accept(AllBlocks.HOHLFLUTE.get());
-                        output.accept(AllBlocks.PICCOLO.get());
                         output.accept(AllBlocks.GAMBA.get());
                         output.accept(AllBlocks.NASARD.get());
                         output.accept(AllBlocks.TIERCE.get());
@@ -53,7 +53,6 @@ public class AllCreativeModeTabs {
                         output.accept(AllItems.IRON_BOOT.get());
                         output.accept(AllItems.DARK_OAK_BOOT.get());
                         output.accept(AllItems.BRASSBOUND_BOOT.get());
-                        output.accept(AllItems.BRASS_REED.get());
                         output.accept(AllItems.TUNING_WIRE.get());
                         output.accept(AllBlocks.KEYBOARD_RELAY.get());
                         output.accept(AllBlocks.TRACKER_BAR.get());

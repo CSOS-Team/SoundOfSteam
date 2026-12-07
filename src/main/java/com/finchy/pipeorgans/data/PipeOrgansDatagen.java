@@ -19,16 +19,19 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 public class PipeOrgansDatagen {
+    
+    public static void gatherDataHighPriority(GatherDataEvent event) {
+        addExtraRegistrateData();
+    }
 
     public static void gatherData(GatherDataEvent event) {
-        addExtraRegistrateData();
 
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
         ExistingFileHelper helper = event.getExistingFileHelper();
 
-        generator.addProvider(event.includeServer(), new PipeModelGenerator(output, helper));
+        //generator.addProvider(event.includeServer(), new PipeModelGenerator(output, helper));
         generator.addProvider(event.includeServer(), new AllAdvancements(output));
     }
 

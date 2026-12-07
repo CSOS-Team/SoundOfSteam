@@ -1,5 +1,6 @@
 package com.finchy.pipeorgans.content.pipes.generic;
 
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.function.TriFunction;
 
-public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.IExtensionShape<T> & StringRepresentable> extends Block implements IWrenchable {
+@SuppressWarnings("NullableProblems")
+public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.IExtensionShape<T> & StringRepresentable> extends Block implements IWrenchable, IProxyHoveringInformation {
 
     public final EnumProperty<T> SHAPE;
     public static final EnumProperty<PipeSize> SIZE = GenericPipeBlock.SIZE;
@@ -49,24 +51,33 @@ public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.
         
         registerDefaultStateWithShape();
     }
+    
+    // allows goggles to display pitch when looking at the entire pipe, not just the bottom
+    @Override
+    public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+        return findRoot(level, pos, state);
+    }
 
     protected abstract void registerDefaultStateWithShape();
 
     public boolean isDirectional() {
         return false;
     }
+    
+    public Direction getAttachedDirection(BlockState state) {
+        return pipeBlock.get().getPipeDirectionFromExtension(state);
+    }
 
-    public BlockPos findRoot(LevelAccessor pLevel, BlockPos pPos, BlockState state) {
-        Direction towardRoot = pipeBlock.get().getPipeDirectionFromExtension(state);
-        BlockPos currentPos = pPos.relative(towardRoot);
-        while (true) {
-            BlockState blockState = pLevel.getBlockState(currentPos);
-            if (blockState.getBlock().equals(this)) {
-                currentPos = currentPos.relative(towardRoot);
-                continue;
-            }
-            return currentPos;
+    public BlockPos findRoot(Level level, BlockPos pos, BlockState state) {
+        Direction towardRoot = getAttachedDirection(state);
+        BlockPos currentPos = pos.relative(towardRoot);
+        Block currentBlock = level.getBlockState(currentPos).getBlock();
+
+        while (currentBlock instanceof GenericExtensionBlock) {
+            currentPos = currentPos.relative(towardRoot);
+            currentBlock = level.getBlockState(currentPos).getBlock();
         }
+        return currentPos;
     }
 
     protected UseOnContext relocateContext(UseOnContext context, BlockPos target) {
@@ -102,7 +113,7 @@ public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.
 
     @Override
     public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
-        BlockState below = pLevel.getBlockState(pPos.relative(pipeBlock.get().getPipeDirectionFromExtension(pState)));
+        BlockState below = pLevel.getBlockState(pPos.relative(getAttachedDirection(pState)));
         return (below.is(this) && below.getValue(SHAPE).isConnected())
                 || below.getBlock().equals(pipeBlock.get());
     }
@@ -114,7 +125,7 @@ public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.
 
     @Override
     public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState, LevelAccessor pLevel, BlockPos pPos, BlockPos pNeighborPos) {
-        Direction pipeOutDirection = pipeBlock.get().getPipeDirectionFromExtension(pState).getOpposite(); // extension "facing" property faces toward the pipe
+        Direction pipeOutDirection = getAttachedDirection(pState).getOpposite(); // extension "facing" property faces toward the pipe
         if (pDirection.getAxis() != pipeOutDirection.getAxis()) // only respond to changes along the length of the pipe
             return pState;
 
@@ -155,7 +166,7 @@ public abstract class GenericExtensionBlock<T extends Enum<T> & ExtensionShapes.
         if (state.getValue(SHAPE).isSingle())
             return IWrenchable.super.onSneakWrenched(state, context); // any shift click will remove the block, so defer to regular shift-wrench logic
 
-        Direction pipeOutFacing = pipeBlock.get().getPipeDirectionFromExtension(state).getOpposite();
+        Direction pipeOutFacing = getAttachedDirection(state).getOpposite();
         double clickedPosition = pipeBlock.get().getExtensionClickPosition(pos, context.getClickLocation(), pipeOutFacing);
 
         T wrenchedShape = state.getValue(SHAPE).getExtensionShapeForClickPosition(clickedPosition);

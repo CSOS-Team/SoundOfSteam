@@ -9,9 +9,11 @@
   "mixins": [
     "BoilerDataEvaluateMixin",
     "FanUpdateWindchestMixin",
+    "PlaceSchematicBlockEntityMixin",
+    "PlaceSchematicBlockMixin",
     "RedstoneLinkNetworkHandlerMixin",
-    "WhistleBlockMixin",
-    "WhistleBlockEntityMixin"
+    "WhistleBlockEntityMixin",
+    "WhistleBlockMixin"
   ],
   "client": [
     "SoundLibraryMixin"
