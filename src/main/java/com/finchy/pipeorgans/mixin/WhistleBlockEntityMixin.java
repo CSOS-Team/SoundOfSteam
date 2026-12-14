@@ -26,8 +26,8 @@ public class WhistleBlockEntityMixin {
                 WhistleBlock.getAttachedDirection(self.getBlockState())
         );
         BlockState attachedState = self.getLevel().getBlockState(attachedPos);
-        boolean isActive = (attachedState.getBlock() instanceof WindchestBlock windchest)
-                && windchest.isMasterActive(self.getLevel(), attachedState.getValue(WhistleBlock.FACING), attachedPos);
+        boolean isActive = (attachedState.getBlock() instanceof WindchestBlock)
+                && WindchestBlock.isMasterActive(self.getLevel(), attachedState.getValue(WindchestBlock.FACING), attachedPos);
 
         return original || isActive;
     }

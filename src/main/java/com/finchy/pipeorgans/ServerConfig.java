@@ -27,12 +27,20 @@ public class ServerConfig {
             .comment("Amount of game ticks without new packets arriving until an active MIDI upload process is discarded.")
             .defineInRange("midiIdleTimeout", 600, 100, 1200);
 
+
+
+    private static final ModConfigSpec.IntValue MAX_WINDCHEST_LENGTH = BUILDER
+            .comment("The maximum length that a line of windchests can be.")
+            .defineInRange("maxWindchestLength", 25, 1, Integer.MAX_VALUE);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     public static long midiFileSizeLimit;
     public static int maxMidiFiles;
     public static long maxMidiPacketSize;
     public static int midiIdleTimeout;
+    
+    public static int maxWindchestLength;
 
     @SubscribeEvent
     public static void onLoad(ModConfigEvent.Loading event) {
@@ -41,6 +49,8 @@ public class ServerConfig {
             maxMidiFiles = MAX_MIDI_FILES.get();
             maxMidiPacketSize = MAX_MIDI_PACKET_SIZE.get();
             midiIdleTimeout = MIDI_IDLE_TIMEOUT.get();
+            
+            maxWindchestLength = MAX_WINDCHEST_LENGTH.get();
         }
     }
     @SubscribeEvent
@@ -50,6 +60,8 @@ public class ServerConfig {
             maxMidiFiles = MAX_MIDI_FILES.get();
             maxMidiPacketSize = MAX_MIDI_PACKET_SIZE.get();
             midiIdleTimeout = MIDI_IDLE_TIMEOUT.get();
+            
+            maxWindchestLength = MAX_WINDCHEST_LENGTH.get();
         }
     }
 }

@@ -196,8 +196,8 @@ public abstract class GenericPipeBlockEntity extends SmartBlockEntity implements
         BlockPos attachedPos = getBlockPos().relative(pipeBlock.get().getAttachedDirection(state));
         BlockState attachedState = level.getBlockState(attachedPos);
         boolean isActive = false;
-        if (attachedState.getBlock() instanceof WindchestBlock windchest) {
-            isActive = windchest.isMasterActive(level, attachedState.getValue(GenericPipeBlock.FACING), attachedPos);
+        if (attachedState.getBlock() instanceof WindchestBlock) {
+            isActive = WindchestBlock.isMasterActive(level, attachedState.getValue(WindchestBlock.FACING), attachedPos);
         }
 
         boolean powered = ((tank != null && tank.boiler.isActive() && (tank.boiler.passiveHeat || tank.boiler.activeHeat > 0)) || isActive) && isPowered();

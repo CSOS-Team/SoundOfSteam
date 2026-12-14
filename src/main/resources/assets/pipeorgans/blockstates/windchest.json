@@ -1,0 +1,284 @@
+{
+  "variants": {
+    
+    "facing=north,shape=end,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_end"
+    },
+    "facing=north,shape=end,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_end_powered"
+    },
+    "facing=east,shape=end,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_end",
+      "y": 90
+    },
+    "facing=east,shape=end,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_end_powered",
+      "y": 90
+    },
+    "facing=south,shape=end,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_end",
+      "y": 180
+    },
+    "facing=south,shape=end,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_end_powered",
+      "y": 180
+    },
+    "facing=west,shape=end,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_end",
+      "y": 270
+    },
+    "facing=west,shape=end,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_end_powered",
+      "y": 270
+    },
+    "facing=up,shape=end,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_end_up"
+    },
+    "facing=up,shape=end,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_end_up_powered"
+    },
+    "facing=down,shape=end,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_end_down"
+    },
+    "facing=down,shape=end,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_end_down_powered"
+    },
+
+    
+    
+    "facing=north,shape=straight,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_straight"
+    },
+    "facing=north,shape=straight,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_straight_powered"
+    },
+    "facing=east,shape=straight,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_straight",
+      "y": 90
+    },
+    "facing=east,shape=straight,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_straight_powered",
+      "y": 90
+    },
+    "facing=south,shape=straight,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_straight",
+      "y": 180
+    },
+    "facing=south,shape=straight,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_straight_powered",
+      "y": 180
+    },
+    "facing=west,shape=straight,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_straight",
+      "y": 270
+    },
+    "facing=west,shape=straight,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_straight_powered",
+      "y": 270
+    },
+    "facing=up,shape=straight,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_straight_up"
+    },
+    "facing=up,shape=straight,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_straight_up_powered"
+    },
+    "facing=down,shape=straight,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_straight_down"
+    },
+    "facing=down,shape=straight,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_straight_down_powered"
+    },
+
+    
+    
+    "facing=north,shape=bend_a,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a"
+    },
+    "facing=north,shape=bend_a,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a_powered"
+    },
+    "facing=east,shape=bend_a,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a",
+      "y": 90
+    },
+    "facing=east,shape=bend_a,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a_powered",
+      "y": 90
+    },
+    "facing=south,shape=bend_a,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a",
+      "y": 180
+    },
+    "facing=south,shape=bend_a,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a_powered",
+      "y": 180
+    },
+    "facing=west,shape=bend_a,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a",
+      "y": 270
+    },
+    "facing=west,shape=bend_a,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_a_powered",
+      "y": 270
+    },
+    "facing=up,shape=bend_a,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up"
+    },
+    "facing=up,shape=bend_a,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up_powered"
+    },
+    "facing=down,shape=bend_a,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down",
+      "y": 180
+    },
+    "facing=down,shape=bend_a,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down_powered",
+      "y": 180
+    },
+
+
+
+    "facing=north,shape=bend_b,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b"
+    },
+    "facing=north,shape=bend_b,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b_powered"
+    },
+    "facing=east,shape=bend_b,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b",
+      "y": 90
+    },
+    "facing=east,shape=bend_b,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b_powered",
+      "y": 90
+    },
+    "facing=south,shape=bend_b,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b",
+      "y": 180
+    },
+    "facing=south,shape=bend_b,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b_powered",
+      "y": 180
+    },
+    "facing=west,shape=bend_b,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b",
+      "y": 270
+    },
+    "facing=west,shape=bend_b,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_b_powered",
+      "y": 270
+    },
+    "facing=up,shape=bend_b,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up",
+      "y": 270
+    },
+    "facing=up,shape=bend_b,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up_powered",
+      "y": 270
+    },
+    "facing=down,shape=bend_b,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down",
+      "y": 270
+    },
+    "facing=down,shape=bend_b,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down_powered",
+      "y": 270
+    },
+
+
+
+    "facing=north,shape=bend_c,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c"
+    },
+    "facing=north,shape=bend_c,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c_powered"
+    },
+    "facing=east,shape=bend_c,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c",
+      "y": 90
+    },
+    "facing=east,shape=bend_c,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c_powered",
+      "y": 90
+    },
+    "facing=south,shape=bend_c,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c",
+      "y": 180
+    },
+    "facing=south,shape=bend_c,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c_powered",
+      "y": 180
+    },
+    "facing=west,shape=bend_c,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c",
+      "y": 270
+    },
+    "facing=west,shape=bend_c,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_c_powered",
+      "y": 270
+    },
+    "facing=up,shape=bend_c,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up",
+      "y": 180
+    },
+    "facing=up,shape=bend_c,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up_powered",
+      "y": 180
+    },
+    "facing=down,shape=bend_c,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down"
+    },
+    "facing=down,shape=bend_c,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down_powered"
+    },
+
+
+
+    "facing=north,shape=bend_d,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d"
+    },
+    "facing=north,shape=bend_d,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d_powered"
+    },
+    "facing=east,shape=bend_d,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d",
+      "y": 90
+    },
+    "facing=east,shape=bend_d,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d_powered",
+      "y": 90
+    },
+    "facing=south,shape=bend_d,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d",
+      "y": 180
+    },
+    "facing=south,shape=bend_d,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d_powered",
+      "y": 180
+    },
+    "facing=west,shape=bend_d,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d",
+      "y": 270
+    },
+    "facing=west,shape=bend_d,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_d_powered",
+      "y": 270
+    },
+    "facing=up,shape=bend_d,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up",
+      "y": 90
+    },
+    "facing=up,shape=bend_d,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_up_powered",
+      "y": 90
+    },
+    "facing=down,shape=bend_d,powered=false": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down",
+      "y": 90
+    },
+    "facing=down,shape=bend_d,powered=true": {
+      "model": "pipeorgans:block/windchest/windchest_bend_down_powered",
+      "y": 90
+    }
+  }
+}

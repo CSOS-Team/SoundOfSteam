@@ -51,10 +51,10 @@ public class BaseBlockEntity extends SmartBlockEntity {
         BlockPos attachedPos = worldPosition.relative(BaseBlock.getAttachedDirection(state));
         BlockState attachedState = level.getBlockState(attachedPos);
         boolean isActive = false;
-        if (attachedState.getBlock() instanceof WindchestBlock windchest) {
-            isActive = windchest.isMasterActive(
+        if (attachedState.getBlock() instanceof WindchestBlock) {
+            isActive = WindchestBlock.isMasterActive(
                     level,
-                    attachedState.getValue(GenericPipeBlock.FACING),
+                    attachedState.getValue(WindchestBlock.FACING),
                     attachedPos
             );
         }

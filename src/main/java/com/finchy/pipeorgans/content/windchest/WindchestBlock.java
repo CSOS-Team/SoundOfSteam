@@ -1,5 +1,6 @@
 package com.finchy.pipeorgans.content.windchest;
 
+import com.finchy.pipeorgans.ServerConfig;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,20 +16,25 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
 import static com.finchy.pipeorgans.content.windchest.WindchestMasterBlock.WINDY;
 
+@SuppressWarnings({"NullableProblems", "deprecation"})
 public class WindchestBlock extends Block implements IWrenchable {
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<WindchestShape> SHAPE = EnumProperty.create("shape", WindchestShape.class);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public WindchestBlock(Properties pProperties) {
         super(pProperties);
         registerDefaultState(defaultBlockState()
                 .setValue(FACING, Direction.NORTH)
+                .setValue(SHAPE, WindchestShape.END)
                 .setValue(POWERED, false)
         );
     }
@@ -37,49 +43,62 @@ public class WindchestBlock extends Block implements IWrenchable {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FACING, POWERED);
+        builder.add(FACING, SHAPE, POWERED);
     }
 
-    public boolean isMasterWindy(Level level, Direction facing, BlockPos pos) {
+    /*
+    public static boolean isMasterWindy(Level level, Direction facing, BlockPos pos) {
         BlockPos masterPos = getMasterPos(level, facing, pos);
         if (masterPos != pos) {
             return level.getBlockState(masterPos).getValue(WINDY);
         }
         return false;
     }
+     */
 
-    public boolean isMasterPowered(Level level, Direction facing, BlockPos pos) {
+    public static boolean isMasterPowered(Level level, Direction facing, BlockPos pos) {
         BlockPos masterPos = getMasterPos(level, facing, pos);
-        if (masterPos != pos) {
+        if (masterPos != null) {
             return level.getBlockState(masterPos).getValue(POWERED);
         }
         return false;
     }
 
-    public boolean isMasterActive(Level level, Direction facing, BlockPos pos) {
+    public static boolean isMasterActive(Level level, Direction facing, BlockPos pos) {
         BlockPos masterPos = getMasterPos(level, facing, pos);
-        BlockState masterState = level.getBlockState(masterPos);
-        if (masterPos != pos) {
+        if (masterPos != null) {
+            BlockState masterState = level.getBlockState(masterPos);
             return masterState.getValue(POWERED) && masterState.getValue(WINDY);
         }
         return false;
         
     }
-
-    public BlockPos getMasterPos(Level level, Direction facing, BlockPos pos) {
+    
+    @Nullable
+    public static BlockPos getMasterPos(Level level, Direction facing, BlockPos pos) {
         BlockPos currentPos = pos;
-        for (int i=0; i<=12; i++) {
+        for (int i=0; i<=ServerConfig.maxWindchestLength; i++) {
             currentPos = currentPos.relative(facing);
-            BlockState currentBlock = level.getBlockState(currentPos);
-            if (currentBlock.getBlock() instanceof WindchestMasterBlock && currentBlock.getValue(FACING) == facing.getOpposite()) {
+            BlockState currentState = level.getBlockState(currentPos);
+            
+            if (currentState.getBlock() instanceof WindchestMasterBlock && currentState.getValue(WindchestMasterBlock.FACING) == facing.getOpposite()) {
                 return currentPos;
+                
+            } else if (currentState.getBlock() instanceof WindchestBlock) {
+                Direction currentFacing = currentState.getValue(FACING);
+                WindchestShape currentShape = currentState.getValue(SHAPE);
+                Direction outFacing = currentShape.outDirection(currentFacing);
+                
+                // if the windchest we're checking connects to the previous windchest (the windchest further out from the controller)
+                if (outFacing != null && outFacing.getOpposite() == facing) {
+                    facing = currentFacing;
+                    continue;
+                }
             }
-            if ( !(currentBlock.getBlock() instanceof WindchestBlock
-                    && (currentBlock.getValue(FACING) == facing)) ) {
-                break;
-            }
+            
+            return null; // either not a windchest master, not a windchest, or is a windchest but doesn't connect
         }
-        return pos;
+        return null;
     }
 
     @Override
@@ -112,7 +131,6 @@ public class WindchestBlock extends Block implements IWrenchable {
 
     @Override
     public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pNeighborBlock, BlockPos pNeighborPos, boolean pMovedByPiston) {
-
         Direction facing = pState.getValue(FACING);
         if (pPos.relative(facing).equals(pNeighborPos) ) {
             pLevel.setBlock(pPos, pState.setValue(POWERED, isMasterPowered(pLevel, facing, pPos)), 3);

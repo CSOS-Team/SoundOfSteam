@@ -1,5 +1,6 @@
 package com.finchy.pipeorgans.content.windchest;
 
+import com.finchy.pipeorgans.ServerConfig;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
@@ -20,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class WindchestMasterBlock extends Block implements IWrenchable {
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty WINDY = BooleanProperty.create("windy");
 
@@ -54,15 +55,23 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
     }
 
     public void updateSlaves(BlockState state, Level level, BlockPos pos, boolean powered) {
-
         Direction facing = state.getValue(FACING);
         BlockPos currentPos = pos;
-        for (int i=0; i<=12; i++) {
+        for (int i = 0; i<= ServerConfig.maxWindchestLength; i++) {
             currentPos = currentPos.relative(facing);
-            BlockState currentBlock = level.getBlockState(currentPos);
-            if (currentBlock.getBlock() instanceof WindchestBlock && currentBlock.getValue(FACING) == facing.getOpposite()) {
-                level.setBlock(currentPos, currentBlock.setValue(POWERED, powered), 2);
-            } else { return; }
+            BlockState currentState = level.getBlockState(currentPos);
+            if (currentState.getBlock() instanceof WindchestBlock && currentState.getValue(WindchestBlock.FACING) == facing.getOpposite()) {
+                level.setBlock(currentPos, currentState.setValue(POWERED, powered), 2);
+
+                WindchestShape currentShape = currentState.getValue(WindchestBlock.SHAPE);
+                Direction outFacing = currentShape.outDirection(currentState.getValue(WindchestBlock.FACING));
+                if (outFacing != null) {
+                    facing = outFacing;
+                }
+                
+            } else {
+                return;
+            }
         }
     }
 
