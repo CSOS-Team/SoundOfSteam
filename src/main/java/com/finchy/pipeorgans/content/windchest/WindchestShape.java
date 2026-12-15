@@ -81,4 +81,42 @@ public enum WindchestShape implements StringRepresentable {
     }
     
     public abstract @Nullable Direction outDirection(Direction facing);
+    
+    public static @Nullable WindchestShape fromFacingAndOutFacing(Direction facing, @Nullable Direction outFacing) {
+        if (facing == outFacing)
+            return null;
+        else if (outFacing == null)
+            return END;
+        else if (outFacing == facing.getOpposite())
+            return STRAIGHT;
+        else {
+            WindchestShape toReturn = null;
+            if (facing.getStepY() == 0) { // if facing is horizontal
+                if (outFacing == Direction.UP)
+                    toReturn = BEND_A;
+                else if (outFacing == Direction.DOWN)
+                    toReturn = BEND_C;
+                else if (outFacing == facing.getClockWise())
+                    toReturn = BEND_B;
+                else if (outFacing == facing.getCounterClockWise())
+                    toReturn = BEND_D;
+                
+            } else if (facing == Direction.UP) {
+                switch (outFacing) {
+                    case NORTH -> toReturn = BEND_A;
+                    case SOUTH -> toReturn = BEND_C;
+                    case EAST -> toReturn = BEND_D;
+                    case WEST -> toReturn = BEND_B;
+                }
+            } else if (facing == Direction.DOWN) {
+                switch (outFacing) {
+                    case NORTH -> toReturn = BEND_C;
+                    case SOUTH -> toReturn = BEND_A;
+                    case EAST -> toReturn = BEND_D;
+                    case WEST -> toReturn = BEND_B;
+                }
+            }
+            return toReturn;
+        }
+    }
 }

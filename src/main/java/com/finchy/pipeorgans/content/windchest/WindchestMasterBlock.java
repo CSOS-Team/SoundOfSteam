@@ -45,7 +45,7 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
         Level level = pContext.getLevel();
         BlockPos clickedPos = pContext.getClickedPos();
         //Direction face = pContext.getClickedFace();
-        Direction facing = pContext.getHorizontalDirection();
+        Direction facing = pContext.getNearestLookingDirection();
 
         //if (face.getAxis() == Direction.Axis.Y) { face = pContext.getHorizontalDirection().getOpposite(); }
 
@@ -57,14 +57,13 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
     public void updateSlaves(BlockState state, Level level, BlockPos pos, boolean powered) {
         Direction facing = state.getValue(FACING);
         BlockPos currentPos = pos;
-        for (int i = 0; i<= ServerConfig.maxWindchestLength; i++) {
+        for (int i = 1; i<= ServerConfig.maxWindchestLength; i++) {
             currentPos = currentPos.relative(facing);
             BlockState currentState = level.getBlockState(currentPos);
             if (currentState.getBlock() instanceof WindchestBlock && currentState.getValue(WindchestBlock.FACING) == facing.getOpposite()) {
                 level.setBlock(currentPos, currentState.setValue(POWERED, powered), 2);
-
-                WindchestShape currentShape = currentState.getValue(WindchestBlock.SHAPE);
-                Direction outFacing = currentShape.outDirection(currentState.getValue(WindchestBlock.FACING));
+                
+                Direction outFacing = WindchestBlock.getOutDirection(currentState);
                 if (outFacing != null) {
                     facing = outFacing;
                 }
