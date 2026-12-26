@@ -3,6 +3,7 @@ package com.finchy.pipeorgans.content.base;
 import com.finchy.pipeorgans.advancement.RadiusAdvancement;
 import com.finchy.pipeorgans.content.pipes.generic.GenericPipeBlock;
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
+import com.finchy.pipeorgans.content.windchest.WindchestBlockEntity;
 import com.finchy.pipeorgans.init.AllSoundEvents;
 import com.finchy.pipeorgans.init.AllTriggers;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -49,14 +50,9 @@ public class BaseBlockEntity extends SmartBlockEntity {
         FluidTankBlockEntity tank = getTank();
         BlockState state = getBlockState();
         BlockPos attachedPos = worldPosition.relative(BaseBlock.getAttachedDirection(state));
-        BlockState attachedState = level.getBlockState(attachedPos);
         boolean isActive = false;
-        if (attachedState.getBlock() instanceof WindchestBlock) {
-            isActive = WindchestBlock.isMasterActive(
-                    level,
-                    attachedState.getValue(WindchestBlock.FACING),
-                    attachedPos
-            );
+        if (level.getBlockEntity(attachedPos) instanceof WindchestBlockEntity wbe) {
+            isActive = wbe.isMasterActive();
         }
 
         boolean powered =

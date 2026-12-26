@@ -10,6 +10,7 @@ import com.finchy.pipeorgans.content.midi.trackerBar.TrackerBarVisual;
 import com.finchy.pipeorgans.content.noteLink.NoteLinkBlockEntity;
 import com.finchy.pipeorgans.content.pipes.*;
 import com.finchy.pipeorgans.content.pipes.generic.GenericPipeBlockEntity;
+import com.finchy.pipeorgans.content.windchest.WindchestBlockEntity;
 import com.finchy.pipeorgans.infrastructure.rendering.VerySmartBlockEntityRenderer;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.tterrag.registrate.builders.BlockEntityBuilder;
@@ -49,6 +50,11 @@ public class AllBlockEntities {
             .blockEntity("note_link", NoteLinkBlockEntity::new)
             .validBlocks(AllBlocks.NOTE_LINK)
             .renderer(() -> VerySmartBlockEntityRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<WindchestBlockEntity> WINDCHEST_BLOCK_ENTITY = REGISTRATE
+            .blockEntity("windchest", WindchestBlockEntity::new)
+            .validBlock(AllBlocks.WINDCHEST)
             .register();
 
 

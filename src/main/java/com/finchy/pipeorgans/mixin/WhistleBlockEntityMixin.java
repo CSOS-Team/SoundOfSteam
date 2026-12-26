@@ -1,10 +1,12 @@
 package com.finchy.pipeorgans.mixin;
 
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
+import com.finchy.pipeorgans.content.windchest.WindchestBlockEntity;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.simibubi.create.content.decoration.steamWhistle.WhistleBlock;
 import com.simibubi.create.content.decoration.steamWhistle.WhistleBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,10 +27,10 @@ public class WhistleBlockEntityMixin {
         BlockPos attachedPos = self.getBlockPos().relative(
                 WhistleBlock.getAttachedDirection(self.getBlockState())
         );
-        BlockState attachedState = self.getLevel().getBlockState(attachedPos);
-        boolean isActive = (attachedState.getBlock() instanceof WindchestBlock)
-                && WindchestBlock.isMasterActive(self.getLevel(), attachedState.getValue(WindchestBlock.FACING), attachedPos);
-
+        boolean isActive = false;
+        if (self.getLevel().getBlockEntity(attachedPos) instanceof WindchestBlockEntity wbe) {
+            isActive = wbe.isMasterActive();
+        }
         return original || isActive;
     }
 

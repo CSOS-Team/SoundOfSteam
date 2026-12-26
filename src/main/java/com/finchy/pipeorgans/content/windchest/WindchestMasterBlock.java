@@ -54,7 +54,7 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
                 .setValue(POWERED, level.hasNeighborSignal(clickedPos));
     }
 
-    public void updateSlaves(BlockState state, Level level, BlockPos pos, boolean powered) {
+    public void updateWindchests(BlockState state, Level level, BlockPos pos, boolean powered) {
         Direction facing = state.getValue(FACING);
         BlockPos currentPos = pos;
         for (int i = 1; i<= ServerConfig.maxWindchestLength; i++) {
@@ -86,12 +86,15 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
         Direction facing = pState.getValue(FACING);
         for (Direction i : Direction.values()) {
             if (i == facing) { continue; }
-            if (pLevel.getSignal(pPos.relative(i), i)>0) { powered = true; break; }
+            if (pLevel.getSignal(pPos.relative(i), i)>0) {
+                powered = true;
+                break;
+            }
         }
         //boolean powered = pLevel.hasNeighborSignal(pPos);
         if (previouslyPowered != powered) {
             pLevel.setBlock(pPos, pState.setValue(POWERED, powered), 2);
-            updateSlaves(pState, pLevel, pPos, powered);
+            updateWindchests(pState, pLevel, pPos, powered);
         }
         if (pNeighborBlock instanceof EncasedFanBlock) { updateMasterWindy(pLevel, pPos); }
     }
@@ -100,7 +103,7 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
     public void onPlace(BlockState pState, Level pLevel, BlockPos pPos, BlockState pOldState, boolean pMovedByPiston) {
         if (pLevel.isClientSide) // only on serverside
             return;
-        updateSlaves(pState, pLevel, pPos, pLevel.hasNeighborSignal(pPos));
+        updateWindchests(pState, pLevel, pPos, pLevel.hasNeighborSignal(pPos));
     }
 
     @Override
@@ -108,7 +111,7 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
         if (pLevel.isClientSide) // only on serverside
             return;
 
-        updateSlaves(pState, pLevel, pPos, false);
+        updateWindchests(pState, pLevel, pPos, false);
         super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
     }
 
