@@ -1,7 +1,6 @@
 package com.finchy.pipeorgans.content.pipes.generic;
 
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
-import com.finchy.pipeorgans.content.windchest.WindchestBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -31,10 +30,15 @@ public class PipePowerState {
 
         BlockPos attachedPos = pipe.getBlockPos()
                 .relative(pipe.pipeBlock.get().getAttachedDirection(state));
+        BlockState attachedState = level.getBlockState(attachedPos);
 
         boolean isActive = false;
-        if (level.getBlockEntity(attachedPos) instanceof WindchestBlockEntity wbe) {
-            isActive = wbe.isMasterActive();
+        if (attachedState.getBlock() instanceof WindchestBlock) {
+            isActive = WindchestBlock.isMasterActive(
+                    level,
+                    attachedState.getValue(WindchestBlock.FACING),
+                    attachedPos
+            );
         }
 
         return ((tank != null

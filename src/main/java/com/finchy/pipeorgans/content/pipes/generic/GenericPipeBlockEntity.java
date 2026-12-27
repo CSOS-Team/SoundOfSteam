@@ -2,7 +2,6 @@ package com.finchy.pipeorgans.content.pipes.generic;
 
 import com.finchy.pipeorgans.ClientConfig;
 import com.finchy.pipeorgans.content.windchest.WindchestBlock;
-import com.finchy.pipeorgans.content.windchest.WindchestBlockEntity;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -195,9 +194,10 @@ public abstract class GenericPipeBlockEntity extends SmartBlockEntity implements
 
         BlockState state = getBlockState();
         BlockPos attachedPos = getBlockPos().relative(pipeBlock.get().getAttachedDirection(state));
+        BlockState attachedState = level.getBlockState(attachedPos);
         boolean isActive = false;
-        if (level.getBlockEntity(attachedPos) instanceof WindchestBlockEntity wbe) {
-            isActive = wbe.isMasterActive();
+        if (attachedState.getBlock() instanceof WindchestBlock) {
+            isActive = WindchestBlock.isMasterActive(level, attachedState.getValue(WindchestBlock.FACING), attachedPos);
         }
 
         boolean powered = ((tank != null && tank.boiler.isActive() && (tank.boiler.passiveHeat || tank.boiler.activeHeat > 0)) || isActive) && isPowered();
