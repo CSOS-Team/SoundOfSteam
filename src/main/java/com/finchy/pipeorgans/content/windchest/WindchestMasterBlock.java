@@ -1,6 +1,5 @@
 package com.finchy.pipeorgans.content.windchest;
 
-import com.finchy.pipeorgans.PipeOrgans;
 import com.finchy.pipeorgans.ServerConfig;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import org.jetbrains.annotations.Nullable;
 
-@SuppressWarnings({"NullableProblems", "deprecation"})
 public class WindchestMasterBlock extends Block implements IWrenchable {
 
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -32,8 +30,7 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
         registerDefaultState(defaultBlockState()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(POWERED, false)
-                .setValue(WINDY, false)
-        );
+                .setValue(WINDY, false));
     }
 
     // define blockstate params
@@ -57,71 +54,65 @@ public class WindchestMasterBlock extends Block implements IWrenchable {
                 .setValue(POWERED, level.hasNeighborSignal(clickedPos));
     }
 
+    public void updateWindchests(BlockState state, Level level, BlockPos pos, boolean powered) {
+        Direction facing = state.getValue(FACING);
+        BlockPos currentPos = pos;
+        for (int i = 1; i<= ServerConfig.maxWindchestLength; i++) {
+            currentPos = currentPos.relative(facing);
+            BlockState currentState = level.getBlockState(currentPos);
+            if (currentState.getBlock() instanceof WindchestBlock && currentState.getValue(WindchestBlock.FACING) == facing.getOpposite()) {
+                level.setBlock(currentPos, currentState.setValue(POWERED, powered), 2);
+                
+                Direction outFacing = WindchestBlock.getOutDirection(currentState);
+                if (outFacing != null) {
+                    facing = outFacing;
+                }
+                
+            } else {
+                return;
+            }
+        }
+    }
+
     // if neighbour updates
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        if (level.isClientSide) // only on serverside
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pNeighborBlock, BlockPos pNeighborPos, boolean isMoving) {
+        if (pLevel.isClientSide) // only on serverside
             return;
-        if (pos.relative(state.getValue(FACING)).equals(neighborPos)) { return; } // suppress updates from where windchests would be
+        if (pPos.relative(pState.getValue(FACING)).equals(pNeighborPos)) { return; } // suppress updates from where windchests would be
 
-        boolean previouslyPowered = state.getValue(POWERED);
-        boolean shouldBePowered = false;
-        Direction facing = state.getValue(FACING);
+        boolean previouslyPowered = pState.getValue(POWERED);
+        boolean powered = false;
+        Direction facing = pState.getValue(FACING);
         for (Direction i : Direction.values()) {
-            if (i == facing) continue;
-            if (level.getSignal(pos.relative(i), i)>0) {
-                shouldBePowered = true;
+            if (i == facing) { continue; }
+            if (pLevel.getSignal(pPos.relative(i), i)>0) {
+                powered = true;
                 break;
             }
         }
         //boolean powered = pLevel.hasNeighborSignal(pPos);
-        if (previouslyPowered != shouldBePowered) {
-            level.setBlock(pos, state.setValue(POWERED, shouldBePowered), 2);
-            updateWindchests(level, pos, state, false);
+        if (previouslyPowered != powered) {
+            pLevel.setBlock(pPos, pState.setValue(POWERED, powered), 2);
+            updateWindchests(pState, pLevel, pPos, powered);
         }
-        if (neighborBlock instanceof EncasedFanBlock) { updateMasterWindy(level, pos); }
+        if (pNeighborBlock instanceof EncasedFanBlock) { updateMasterWindy(pLevel, pPos); }
     }
 
     @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if ((oldState.getBlock() == state.getBlock()) && (oldState.getValue(FACING) == state.getValue(FACING)))
+    public void onPlace(BlockState pState, Level pLevel, BlockPos pPos, BlockState pOldState, boolean pMovedByPiston) {
+        if (pLevel.isClientSide) // only on serverside
             return;
-        if (movedByPiston)
-            return;
-        updateWindchests(level, pos, state, false);
+        updateWindchests(pState, pLevel, pPos, pLevel.hasNeighborSignal(pPos));
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        super.onRemove(state, level, pos, newState, movedByPiston);
-        if ((newState.getBlock() == state.getBlock()) && (newState.getValue(FACING) == state.getValue(FACING)))
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
+        if (pLevel.isClientSide) // only on serverside
             return;
-        if (movedByPiston)
-            return;
-        updateWindchests(level, pos, state, true);
-    }
 
-    public static void updateWindchests(Level level, BlockPos masterPos, BlockState state, boolean removing) {
-        PipeOrgans.LOGGER.debug("UPDATE WINDCHESTS");
-        BlockState currentState = state;
-        Direction currentOutFacing = currentState.getValue(FACING);
-        BlockPos currentPos = masterPos;
-        boolean powered = removing ? false : state.getValue(POWERED); // if removing, disable powered state
-        masterPos = removing ? null : masterPos; // if removing, clear the master pos
-
-        for (int i=1; i<=ServerConfig.maxWindchestLength; i++) {
-            currentPos = currentPos.relative(currentOutFacing);
-            currentState = level.getBlockState(currentPos);
-
-            if (level.getBlockEntity(currentPos) instanceof WindchestBlockEntity wbe) { // if the block is a windchest
-                wbe.setMasterPos(masterPos);
-                level.setBlock(currentPos, currentState.setValue(WindchestBlock.POWERED, powered), Block.UPDATE_ALL); // make sure the windchest's powered state is correct
-            }
-
-            currentOutFacing = WindchestBlock.getOutDirection(currentState);
-            if (currentOutFacing == null) // break if this is the last block in the chain
-                break;
-        }
+        updateWindchests(pState, pLevel, pPos, false);
+        super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
     }
 
     public static boolean updateMasterWindy(Level level, BlockPos masterPos) {

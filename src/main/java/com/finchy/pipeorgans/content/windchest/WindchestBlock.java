@@ -1,13 +1,14 @@
 package com.finchy.pipeorgans.content.windchest;
 
+import com.finchy.pipeorgans.PipeOrgans;
 import com.finchy.pipeorgans.ServerConfig;
 import com.finchy.pipeorgans.init.AllBlockEntities;
 import com.simibubi.create.foundation.block.IBE;
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -20,10 +21,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.ticks.TickPriority;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 @SuppressWarnings({"NullableProblems", "deprecation"})
 public class WindchestBlock extends Block implements IBE<WindchestBlockEntity> {
@@ -58,14 +61,77 @@ public class WindchestBlock extends Block implements IBE<WindchestBlockEntity> {
         return AllBlockEntities.WINDCHEST_BLOCK_ENTITY.get();
     }
 
+    @Nullable
+    public static BlockPos getMasterPos(Level level, Direction facing, BlockPos pos) {
+        BlockPos currentPos = pos;
+        for (int i=1; i<=ServerConfig.maxWindchestLength; i++) {
+            currentPos = currentPos.relative(facing);
+            BlockState currentState = level.getBlockState(currentPos);
+            
+            if (currentState.getBlock() instanceof WindchestMasterBlock && currentState.getValue(WindchestMasterBlock.FACING) == facing.getOpposite()) {
+                return currentPos;
+                
+            } else if (currentState.getBlock() instanceof WindchestBlock) {
+                Direction currentFacing = currentState.getValue(FACING);
+                Direction outFacing = getOutDirection(currentState);
+                
+                // if the windchest we're checking connects to the previous windchest (the windchest further out from the master)
+                if (outFacing != null && outFacing.getOpposite() == facing) {
+                    facing = currentFacing;
+                    continue;
+                }
+            }
+            
+            return null; // either not a windchest master, not a windchest, or is a windchest but doesn't connect
+        }
+        return null;
+    }
+
+    static int NO_WINDCHEST_MASTER = Integer.MAX_VALUE;
+    // a value of 1 indicates the first block after the master
+    @Nullable
+    public static int getMasterDistance(Level level, Direction facing, BlockPos pos) {
+        BlockPos currentPos = pos;
+        for (int i=1; i<=ServerConfig.maxWindchestLength; i++) {
+            currentPos = currentPos.relative(facing);
+            BlockState currentState = level.getBlockState(currentPos);
+
+            if (currentState.getBlock() instanceof WindchestMasterBlock && currentState.getValue(WindchestMasterBlock.FACING) == facing.getOpposite()) {
+                return i;
+
+            } else if (currentState.getBlock() instanceof WindchestBlock) {
+                Direction currentFacing = currentState.getValue(FACING);
+                Direction outFacing = getOutDirection(currentState);
+
+                // if the windchest we're checking connects to the previous windchest (the windchest further out from the master)
+                if (outFacing != null && outFacing.getOpposite() == facing) {
+                    facing = currentFacing;
+                    continue;
+                }
+            }
+
+            return NO_WINDCHEST_MASTER; // either not a windchest master, not a windchest, or is a windchest but doesn't connect
+        }
+        return NO_WINDCHEST_MASTER;
+    }
+    
+    // returns null if the block isn't a windchest or is an end piece
+    public static Direction getOutDirection(BlockState state) {
+        if (!(state.getBlock() instanceof WindchestBlock))
+            return null;
+        
+        Direction facing = state.getValue(FACING);
+        return state.getValue(SHAPE).outDirection(facing);
+    }
+
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        Level level = context.getLevel();
-        BlockPos clickedPos = context.getClickedPos();
-        Direction playerFacing = context.getNearestLookingDirection();
+    public BlockState getStateForPlacement(BlockPlaceContext pContext) {
+        Level level = pContext.getLevel();
+        BlockPos clickedPos = pContext.getClickedPos();
+        Direction playerFacing = pContext.getNearestLookingDirection();
         // if player is holding shift, skip fancy placement and just place it facing their direction
         //Direction direction = pContext.getPlayer().isShiftKeyDown() ? playerFacing : getPreferredFacing(level, clickedPos, playerFacing);
-        Direction direction = context.getPlayer().isShiftKeyDown() ? playerFacing.getOpposite() : playerFacing;
+        Direction direction = pContext.getPlayer().isShiftKeyDown() ? playerFacing.getOpposite() : playerFacing;
         WindchestShape preferredShape = getPreferredShape(level, clickedPos, direction);
 
         // check the previous block in the chain to see if it's powered and copy that state
@@ -76,18 +142,48 @@ public class WindchestBlock extends Block implements IBE<WindchestBlockEntity> {
         else if (state.getBlock() instanceof WindchestMasterBlock)
             powered = state.getValue(WindchestMasterBlock.POWERED);
 
-        return Objects.requireNonNull(super.getStateForPlacement(context))
+        return Objects.requireNonNull(super.getStateForPlacement(pContext))
                 .setValue(FACING, direction)
                 .setValue(SHAPE, preferredShape)
                 .setValue(POWERED, powered);
+
     }
 
+    // only called during placement
+    public Direction getPreferredFacing(Level level, BlockPos pos, Direction playerFacing) {
+        List<Direction> viable = new ArrayList<>();
+        for (Direction d : Iterate.directions) {
+            BlockState checkState = level.getBlockState(pos.relative(d));
+            
+            if (checkState.getBlock() instanceof WindchestMasterBlock // if the adjacent block is a windchest master
+                    && checkState.getValue(WindchestMasterBlock.FACING) == d.getOpposite()) { // and if it's facing the windchest being placed
+                return d;
+                
+            } else if (checkState.getBlock() instanceof WindchestBlock) {
+
+                Direction checkOutFacing = getOutDirection(checkState);
+                if (checkOutFacing == null) { // if the windchest in that direction isn't already connected
+                    if (d == playerFacing) { // if the player is looking in that direction
+                        return d; // prefer that direction
+
+                    } else {
+                        viable.add(d);
+                    }
+                } // else the windchest in that direction is already connected, so ignore it
+            }
+        }
+        if (!viable.isEmpty())
+            return viable.getFirst(); // return the first direction that can be connected to
+        
+        return playerFacing; // default to the player's look direction
+    }
+    
     // only called during placement
     public WindchestShape getPreferredShape(Level level, BlockPos pos, Direction blockFacing) {
         for (Direction d : Iterate.directions) {
             if (d == blockFacing) // safeguard (should prevent null return)
                 continue;
-
+            
             BlockState checkState = level.getBlockState(pos.relative(d));
             if (checkState.getBlock() instanceof WindchestBlock // if the adjacent block is a windchest
                     && checkState.getValue(FACING) == d.getOpposite()) { // and if it's facing the windchest being placed
@@ -97,107 +193,66 @@ public class WindchestBlock extends Block implements IBE<WindchestBlockEntity> {
         return WindchestShape.END; // default to an end piece
     }
 
-    @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if ((oldState.getBlock() == state.getBlock()) && (oldState.getValue(FACING) == state.getValue(FACING)))
-            return;
-        if (movedByPiston)
-            return;
-
-        level.scheduleTick(pos, this, 1, TickPriority.HIGH); // delay setting the master pos to allow the windchests to connect
-    }
-
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        BlockPos prevPos = pos.relative(state.getValue(FACING)); // get the pos this windchest is pointing at
-        BlockState prevState = level.getBlockState(prevPos);
-
-        if (prevState.getBlock() instanceof WindchestMasterBlock) // if this is the first windchest in the chain, use the master position
-            withBlockEntityDo(level, pos, wbe -> wbe.setMasterPos(prevPos));
-
-        else if (level.getBlockEntity(prevPos) instanceof WindchestBlockEntity prevWbe) { // otherwise copy the master pos from the previous windchest
-            BlockPos copiedMasterPos = prevWbe.getMasterPos();
-            withBlockEntityDo(level, pos, wbe -> wbe.setMasterPos(copiedMasterPos));
-            updateAllBehind(level, pos, state, copiedMasterPos, state.getValue(POWERED));
-        }
-    }
-
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        super.onRemove(state, level, pos, newState, movedByPiston);
-        if ((newState.getBlock() == state.getBlock()) && (newState.getValue(FACING) == state.getValue(FACING)))
-            return;
-        if (movedByPiston)
-            return;
-
-        updateAllBehind(level, pos, state, null, false); // unpower and remove master from windchests behind
-    }
-
-    private void updateAllBehind(Level level, BlockPos pos, BlockState state, BlockPos masterPos, boolean powered) {
-        BlockState currentState = state;
-        Direction currentOutFacing = getOutDirection(currentState);
-        if (currentOutFacing == null) return; // return if this is the last block in the chain
-
-        int distanceToMaster = WindchestBlockEntity.distanceToMaster(level, pos, state); // for figuring out how many blocks to update
-        if (distanceToMaster == -1) return; // return if no master found
-
+    // used for updating windchests further in the chain when placing or breaking a windchest in the middle of the chain
+    private void updateAllAfterPosition(BlockState state, Level level, BlockPos pos, boolean powered, Consumer<WindchestBlockEntity> action) {
+        Direction outFacing = state.getValue(FACING).getOpposite();
+        int distanceToMaster = getMasterDistance(level, outFacing.getOpposite(), pos);
         BlockPos currentPos = pos;
-        for (int i = distanceToMaster+1; i<= ServerConfig.maxWindchestLength; i++) {
-            currentPos = currentPos.relative(currentOutFacing);
-            currentState = level.getBlockState(currentPos);
 
-            // else the block is a windchest
-            if (level.getBlockEntity(currentPos) instanceof WindchestBlockEntity wbe) { // just in case the block entity somehow isn't a windchest block entity
-                wbe.setMasterPos(masterPos); // update the master pos
-                level.setBlock(currentPos, currentState.setValue(WindchestBlock.POWERED, powered), Block.UPDATE_ALL); // make sure the windchest is correctly powered
+        for (int i=distanceToMaster+1; i<=ServerConfig.maxWindchestLength; i++) {
+            currentPos = currentPos.relative(outFacing);
+            BlockState currentState = level.getBlockState(currentPos);
+            if (currentState.getBlock() instanceof WindchestBlock && currentState.getValue(WindchestBlock.FACING) == outFacing.getOpposite()) { // if the next block is a windchest and it's facing the previous windchest
+                PipeOrgans.LOGGER.debug("block {} is continuous", currentPos);
+                level.setBlock(currentPos, currentState.setValue(POWERED, powered), 2);
+                withBlockEntityDo(level, pos, action);
+
+                Direction newOutFacing = WindchestBlock.getOutDirection(currentState);
+                if (newOutFacing != null) {
+                    outFacing = newOutFacing;
+                } else { // if we've reached the end of the chain
+                    return;
+                }
+
+            } else { // if we've reached the end of the chain
+                return;
             }
-
-            currentOutFacing = WindchestBlock.getOutDirection(currentState);
-            if (currentOutFacing == null) // break if this is the last block in the chain
-                break;
         }
     }
 
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block oldNeighbourBlock, BlockPos neighborPos, boolean movedByPiston) {
-        if (level.isClientSide) // only on serverside
-            return;
-
         Block newNeighbourBlock = level.getBlockState(neighborPos).getBlock();
         Direction facing = state.getValue(FACING);
 
-        if (pos.relative(facing).equals(neighborPos)) { // suppress updates from up the chain
-            return;
+        if (pos.relative(facing).equals(neighborPos)) { // if the previous block in the chain was just updated
+            boolean powered = (newNeighbourBlock instanceof WindchestBlock && level.getBlockState(neighborPos).getValue(POWERED))
+                    || (newNeighbourBlock instanceof WindchestMasterBlock && level.getBlockState(neighborPos).getValue(WindchestMasterBlock.POWERED));
+            withBlockEntityDo(level, pos, WindchestBlockEntity::reevaluateMasterPos); // recheck this windchest's stored master pos
+            state.setValue(POWERED, powered);
+            updateAllAfterPosition(state, level, pos, powered, WindchestBlockEntity::copyMasterPosFromPrevious); // and then propagate that down the chain
         }
-
+        
         if (newNeighbourBlock instanceof WindchestBlock // if a windchest was just updated/placed
                 && state.getValue(SHAPE) == WindchestShape.END) { // and this block can be connected to
             BlockState neighbourState = level.getBlockState(neighborPos);
             Direction neighbourFacing = neighbourState.getValue(FACING);
-
-            if (neighborPos.relative(neighbourFacing).equals(pos)) { // if the neighbour is facing this one
+            
+            if (neighborPos.relative(neighbourFacing).equals(pos) // if the neighbour is facing this one
+                    && neighbourFacing != facing.getOpposite()) { // and they're not facing each other
                 WindchestShape shape = WindchestShape.fromFacingAndOutFacing(facing, neighbourFacing.getOpposite());
                 if (shape != null)
                     state = state.setValue(SHAPE, shape);
             }
-
+            
         } else {
             Direction outFacing = state.getValue(SHAPE).outDirection(facing);
             if (outFacing != null) // if shape isn't END
                 if (!(level.getBlockState(pos.relative(outFacing)).getBlock() instanceof WindchestBlock)) // if this block should now be on the end of a chain
                     state = state.setValue(SHAPE, WindchestShape.END);
         }
-
+        
         level.setBlock(pos, state, 3);
-    }
-
-    // returns null if the block isn't a windchest or is an end piece
-    public static Direction getOutDirection(BlockState state) {
-        if (!(state.getBlock() instanceof WindchestBlock))
-            return null;
-
-        Direction facing = state.getValue(FACING);
-        return state.getValue(SHAPE).outDirection(facing);
     }
 
     @Override
